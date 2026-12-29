@@ -47,7 +47,8 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "planejar_cena_unity": _planejar_cena_unity,
         "planejar_projeto_gdevelop": _planejar_projeto_gdevelop,
         "planejar_eventos_gdevelop": _planejar_eventos_gdevelop,
-        "planejar_projeto_godot": _planejar_projeto_godot,\n        "planejar_cena_godot": _planejar_cena_godot,
+        "planejar_projeto_godot": _planejar_projeto_godot,
+        "planejar_cena_godot": _planejar_cena_godot,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
 
