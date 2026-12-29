@@ -11,6 +11,7 @@ var body_material: StandardMaterial3D
 var visual_root: Node3D
 var player: CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var animation_clock := 0.0
 
 func _ready() -> void:
 	patrol_origin = global_position
@@ -30,6 +31,9 @@ func _build_robot_visual() -> void:
 		visual_root.name = "Modelo3DNEXUS"
 		add_child(visual_root)
 		return
+	visual_root = Node3D.new()
+	visual_root.name = "NEXUSVisualAnimado"
+	add_child(visual_root)
 	body_material = _material(Color(0.2, 0.25, 0.31), 0.42)
 	var armor := _material(Color(0.72, 0.19, 0.12), 0.38)
 	var dark := _material(Color(0.035, 0.055, 0.075), 0.72)
@@ -49,7 +53,7 @@ func _build_robot_visual() -> void:
 	core.light_color = Color(1.0, 0.08, 0.025)
 	core.light_energy = 0.8
 	core.omni_range = 3.0
-	add_child(core)
+	visual_root.add_child(core)
 
 func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -67,7 +71,7 @@ func _piece(mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> vo
 	part.position = pos
 	part.scale = scale_value
 	part.material_override = mat
-	add_child(part)
+	visual_root.add_child(part)
 
 func _set_visual_emp(active: bool) -> void:
 	if visual_root:
@@ -86,6 +90,19 @@ func _set_visual_emp(active: bool) -> void:
 func disable_temporarily(seconds: float) -> void:
 	disabled_timer = seconds
 	_set_visual_emp(true)
+
+
+func _process(delta: float) -> void:
+	if visual_root == null:
+		return
+	animation_clock += delta
+	var moving := Vector2(velocity.x, velocity.z).length() > 0.4
+	visual_root.position.y = sin(animation_clock * (7.5 if moving else 2.2)) * (0.045 if moving else 0.025)
+	if disabled_timer > 0.0:
+		visual_root.rotation.z = lerpf(visual_root.rotation.z, 0.0, minf(delta * 5.0, 1.0))
+	else:
+		var target_tilt := sin(animation_clock * 3.0) * 0.035
+		visual_root.rotation.z = lerpf(visual_root.rotation.z, target_tilt, minf(delta * 3.0, 1.0))
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
