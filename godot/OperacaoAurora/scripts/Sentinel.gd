@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_child(collision)
 
 func _build_robot_visual() -> void:
-	visual_root = MODELOS_3D.carregar_modelo("res://assets/nexus.glb.gz.b64")
+	visual_root = MODELOS_3D.carregar_nexus()
 	if visual_root:
 		visual_root.name = "Modelo3DNEXUS"
 		add_child(visual_root)
