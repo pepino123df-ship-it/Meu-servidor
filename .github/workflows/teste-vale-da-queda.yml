@@ -1,0 +1,21 @@
+name: Teste do Vale da Queda
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "godot/ValeDaQueda/**"
+      - ".github/workflows/teste-vale-da-queda.yml"
+
+jobs:
+  validar-projeto:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+      - name: Importar e verificar scripts
+        run: godot --headless --path godot/ValeDaQueda --editor --quit
+      - name: Iniciar cena principal em modo headless
+        run: godot --headless --path godot/ValeDaQueda --quit-after 5
