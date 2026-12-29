@@ -31,9 +31,16 @@ from tools.polyhaven import pesquisar_assets_polyhaven as _pesquisar_assets_poly
 from tools.geracao_visual import gerar_imagem as _gerar_imagem, gerar_modelo_3d as _gerar_modelo_3d, consultar_tarefa_modelo_3d as _consultar_tarefa_modelo_3d, status_geracao_visual as _status_geracao_visual
 from tools.imagens_referencia import pesquisar_imagens_referencia as _pesquisar_imagens_referencia
 from tools.avaliacao_jogos import submeter_jogo_ao_conselho as _submeter_jogo_ao_conselho
+from tools.provedores_ia import status_provedores_ia as _status_provedores_ia
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
+
+
+@mcp.tool()
+def status_provedores_ia() -> dict:
+    """Verifica configuracao dos provedores alternativos sem expor chaves."""
+    return _status_provedores_ia()
 
 
 @mcp.tool()
