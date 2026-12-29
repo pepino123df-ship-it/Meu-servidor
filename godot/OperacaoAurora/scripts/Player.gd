@@ -27,9 +27,9 @@ func _ready() -> void:
 	camera_pivot.position.y = 1.55
 	add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 1.35, 6.2)
+	camera.position = Vector3(0, 1.15, 5.4)
 	camera.rotation_degrees.x = -11
-	camera.fov = 74
+	camera.fov = 68
 	camera.near = 0.08
 	camera.far = 180.0
 	camera.current = true
@@ -183,6 +183,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if not touch_mode and event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		if not touch_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -196,7 +197,7 @@ func _process(delta: float) -> void:
 		arm_pivots[i].rotation.x = stride * (0.85 if i == 0 else -0.85)
 	for i in range(leg_pivots.size()):
 		leg_pivots[i].rotation.x = stride * (1.0 if i == 0 else -1.0)
-	var bob_amount := 0.055 if moving else 0.018
+	var bob_amount := 0.035 if moving else 0.012
 	visual_root.position.y = sin(animation_clock * (12.0 if moving else 2.0)) * bob_amount
 	var lean := clampf(-velocity.x * 0.018, -0.12, 0.12)
 	visual_root.rotation.z = lerpf(visual_root.rotation.z, lean, minf(delta * 8.0, 1.0))
