@@ -16,7 +16,7 @@ AGENTES = [
     {"id": "pesquisa_apis", "nome": "Pesquisa de APIs", "area": "APIs e integracoes", "descricao": "Compara APIs, documentacao, limites, custos e facilidade de integracao.", "ferramentas": ["consultar_gemini"]},
     {"id": "pesquisa_ia", "nome": "Pesquisa de IA", "area": "Modelos de inteligencia artificial", "descricao": "Compara modelos de IA, visao, audio, texto e geracao.", "ferramentas": ["consultar_gemini"]},
     {"id": "pesquisa_engines", "nome": "Pesquisa de engines", "area": "Motores de jogos", "descricao": "Investiga engines, plugins e compatibilidade de plataformas.", "ferramentas": ["consultar_gemini"]},
-    {"id": "pesquisa_assets", "nome": "Pesquisa de assets", "area": "Modelos e recursos visuais", "descricao": "Encontra bibliotecas de modelos 2D/3D, texturas e licencas.", "ferramentas": ["consultar_gemini"]},
+    {"id": "pesquisa_assets", "nome": "Pesquisa de assets", "area": "Modelos e recursos visuais", "descricao": "Encontra bibliotecas de modelos 2D/3D, texturas e licencas.", "ferramentas": ["consultar_gemini", "pesquisar_assets_polyhaven"]},
     {"id": "pesquisa_audio", "nome": "Pesquisa de audio", "area": "Som e musica", "descricao": "Investiga APIs, bibliotecas e formatos de audio para jogos.", "ferramentas": ["consultar_gemini"]},
     {"id": "programacao", "nome": "Programacao", "area": "Codigo e arquitetura", "descricao": "Analisa codigo, propoe implementacoes e explica solucoes.", "ferramentas": ["consultar_gemini"]},
     {"id": "arquitetura", "nome": "Arquitetura de jogos", "area": "Estrutura de projetos", "descricao": "Desenha sistemas, modulos e organizacao de projetos.", "ferramentas": ["consultar_gemini"]},
