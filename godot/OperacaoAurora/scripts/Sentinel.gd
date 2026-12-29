@@ -69,12 +69,23 @@ func _piece(mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> vo
 	part.material_override = mat
 	add_child(part)
 
+func _set_visual_emp(active: bool) -> void:
+	if visual_root:
+		var overlay: StandardMaterial3D = null
+		if active:
+			overlay = StandardMaterial3D.new()
+			overlay.albedo_color = Color(0.12, 0.65, 0.9, 0.72)
+			overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		for node in visual_root.find_children("*", "GeometryInstance3D", true, false):
+			var geometry := node as GeometryInstance3D
+			geometry.material_overlay = overlay
+	elif body_material:
+		body_material.albedo_color = Color(0.12, 0.25, 0.31) if active else Color(0.2, 0.25, 0.31)
+
 func disable_temporarily(seconds: float) -> void:
 	disabled_timer = seconds
-	if visual_root:
-		visual_root.modulate = Color(0.12, 0.55, 0.72)
-	elif body_material:
-		body_material.albedo_color = Color(0.12, 0.55, 0.72)
+	_set_visual_emp(true)
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -84,10 +95,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, delta * 8.0)
 		velocity.z = move_toward(velocity.z, 0.0, delta * 8.0)
 		if disabled_timer <= 0.0:
-			if visual_root:
-				visual_root.modulate = Color.WHITE
-			elif body_material:
-				body_material.albedo_color = Color(0.2, 0.25, 0.31)
+			_set_visual_emp(false)
 		move_and_slide()
 		return
 	if player == null or int(player.get("health")) <= 0:
