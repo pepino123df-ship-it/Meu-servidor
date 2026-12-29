@@ -1,11 +1,14 @@
 extends CharacterBody3D
 
+const MODELOS_3D = preload("res://scripts/Modelos3D.gd")
+
 const PATROL_SPEED := 2.0
 const CHASE_SPEED := 3.4
 const DETECTION_RANGE := 13.0
 var disabled_timer := 0.0
 var patrol_origin := Vector3.ZERO
 var body_material: StandardMaterial3D
+var visual_root: Node3D
 var player: CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -22,6 +25,11 @@ func _ready() -> void:
 	add_child(collision)
 
 func _build_robot_visual() -> void:
+	visual_root = MODELOS_3D.carregar_modelo("res://assets/nexus.glb.gz.b64")
+	if visual_root:
+		visual_root.name = "Modelo3DNEXUS"
+		add_child(visual_root)
+		return
 	body_material = _material(Color(0.2, 0.25, 0.31), 0.42)
 	var armor := _material(Color(0.72, 0.19, 0.12), 0.38)
 	var dark := _material(Color(0.035, 0.055, 0.075), 0.72)
@@ -63,7 +71,10 @@ func _piece(mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> vo
 
 func disable_temporarily(seconds: float) -> void:
 	disabled_timer = seconds
-	body_material.albedo_color = Color(0.12, 0.55, 0.72)
+	if visual_root:
+		visual_root.modulate = Color(0.12, 0.55, 0.72)
+	elif body_material:
+		body_material.albedo_color = Color(0.12, 0.55, 0.72)
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -73,7 +84,10 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, delta * 8.0)
 		velocity.z = move_toward(velocity.z, 0.0, delta * 8.0)
 		if disabled_timer <= 0.0:
-			body_material.albedo_color = Color(0.2, 0.25, 0.31)
+			if visual_root:
+				visual_root.modulate = Color.WHITE
+			elif body_material:
+				body_material.albedo_color = Color(0.2, 0.25, 0.31)
 		move_and_slide()
 		return
 	if player == null or int(player.get("health")) <= 0:
