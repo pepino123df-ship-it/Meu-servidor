@@ -1,13 +1,20 @@
-VALE DA QUEDA - PROTÓTIPO GODOT 4.3
+VALE DA QUEDA — RECONSTRUÇÃO BASE GODOT 4
 
-COMO EXECUTAR:
-1. Abra o Godot 4.3 (ou superior) com o Renderer GL Compatibility.
-2. Importe este projeto selecionando o arquivo 'project.godot'.
-3. Pressione F5 para rodar.
+Esta versão substitui a cena principal e a configuração antigas por uma base procedural, sem dependências de assets externos.
 
-CONTROLES:
-- PC: WASD para mover, Mouse para girar a camera, Espaço ou botão AÇÃO para interagir.
-- Android / Touch: Use o joystick virtual no canto inferior esquerdo para andar, arraste no lado direito da tela para rotacionar a camera e toque no botão 'ACAO' para coletar os simbolos e ativar a alavanca quando estiver proximo.
+COMO ABRIR
+1. Extraia a pasta ValeDaQueda para uma pasta com permissão de escrita.
+2. No Godot 4, importe o arquivo project.godot.
+3. Aguarde a importação terminar e pressione F6/F5 para executar a cena/projeto.
 
-OBJETIVO:
-Explore o vale andando em direção à torre (eixo +Z). Colete os 3 símbolos amarelos brilhantes espalhados pelo cenário. Após coletar todos, aproxime-se da alavanca e pressione AÇÃO para abrir a porta da torre misteriosa.
+CONTROLES
+PC: WASD para andar, E ou Espaço para interagir. Segure o botão direito do mouse e mova para girar a câmera.
+Android: use os quatro botões de direção na parte inferior. Arraste o lado direito da tela para girar a câmera. Use AÇÃO para interagir.
+
+OBJETIVO
+Explore o vale e encontre os três orbes luminosos. Depois vá até o mecanismo diante da torre e use AÇÃO. A entrada será aberta.
+
+NOTAS
+- Projeto configurado para Godot 4 e renderer Compatibility.
+- Cenário construído com primitivas 3D em runtime; não precisa baixar modelos.
+- Esta é uma primeira base jogável, ainda não validada em execução no editor Godot neste ambiente. Se houver erro, envie a mensagem do depurador.
