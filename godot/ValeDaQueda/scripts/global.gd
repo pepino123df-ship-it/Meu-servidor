@@ -6,8 +6,6 @@ var door_opened: bool = false
 
 func collect_symbol():
 	symbols_collected += 1
-	if symbols_collected >= total_symbols:
-		open_door()
 
 func open_door():
 	door_opened = true
