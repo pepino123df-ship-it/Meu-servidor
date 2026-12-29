@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#171311">
+<title>A Pousada Misteriosa</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#171311;color:#f4e9d7;font-family:system-ui,sans-serif;overflow:hidden}
+#wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:8px}
+header{width:min(100%,960px);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+h1{font-size:17px;margin:0;color:#e8c98c}#status{color:#c9b99f;text-align:right}
+canvas{width:min(100%,960px);height:auto;max-height:68vh;aspect-ratio:16/9;background:#28201c;border:2px solid #856747;border-radius:8px;touch-action:none}
+#message{width:min(100%,960px);min-height:42px;padding:9px 12px;background:#2a211c;border:1px solid #6b513a;border-radius:8px;font-size:13px}
+#controls{width:min(100%,960px);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:4px}
+button{border:1px solid #9a7b54;background:#493729;color:#fff1d9;border-radius:9px;font-size:18px;touch-action:none}
+.pad button{font-size:20px}.actions{display:flex;gap:8px}.actions button{padding:10px 14px;font-size:13px}
+button:active{background:#80603c}
+@media(min-width:700px){#controls{justify-content:center;gap:40px}.pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,44px)}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header><h1>A Pousada Misteriosa</h1><div id="status">Chave: não encontrada</div></header>
+<canvas id="game" width="960" height="540" aria-label="Jogo A Pousada Misteriosa"></canvas>
+<div id="message">Você acordou no salão da pousada. Encontre a chave dourada e descubra o que há atrás da porta.</div>
+<div id="controls">
+<div class="pad">
+<span></span><button data-dir="up">▲</button><span></span>
+<button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+</div>
+<div class="actions"><button id="interact">INTERAGIR</button><button id="restart">REINICIAR</button></div>
+</div>
+</div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d'),msg=document.getElementById('message'),status=document.getElementById('status');
+const keys={};let player={x:120,y:270,r:15,speed:210},hasKey=false,won=false;
+const walls=[{x:0,y:0,w:960,h:28},{x:0,y:512,w:960,h:28},{x:0,y:0,w:28,h:540},{x:932,y:0,w:28,h:540},
+{x:250,y:90,w:28,h:150},{x:250,y:330,w:28,h:150},{x:470,y:28,w:28,h:120},{x:470,y:260,w:28,h:150},
+{x:690,y:150,w:28,h:362}];
+const key={x:390,y:400,r:13},door={x:865,y:270,w:38,h:110};
+function say(t){msg.textContent=t}
+function reset(){player={x:120,y:270,r:15,speed:210};hasKey=false;won=false;status.textContent='Chave: não encontrada';say('Você acordou no salão da pousada. Encontre a chave dourada e descubra o que há atrás da porta.')}
+function circleRect(x,y,r,a){let px=Math.max(a.x,Math.min(x,a.x+a.w)),py=Math.max(a.y,Math.min(y,a.y+a.h));return (x-px)**2+(y-py)**2<r*r}
+function move(dx,dy){if(won)return;let nx=player.x+dx,ny=player.y+dy;
+if(!walls.some(w=>circleRect(nx,player.y,player.r,w)))player.x=nx;
+if(!walls.some(w=>circleRect(player.x,ny,player.r,w)))player.y=ny;
+player.x=Math.max(45,Math.min(915,player.x));player.y=Math.max(48,Math.min(492,player.y));
+if(!hasKey&&Math.hypot(player.x-key.x,player.y-key.y)<28){hasKey=true;status.textContent='Chave: encontrada';say('Você encontrou uma chave antiga. A porta grande no fim do salão pode abrir.')}
+if(Math.hypot(player.x-(door.x+door.w/2),player.y-(door.y+door.h/2))<55&&!hasKey)say('A porta está trancada. Procure a chave dourada no salão.');
+if(Math.hypot(player.x-(door.x+door.w/2),player.y-(door.y+door.h/2))<55&&hasKey)say('A chave parece servir nesta porta. Toque em INTERAGIR.');
+}
+function interact(){if(won)return;if(hasKey&&Math.hypot(player.x-(door.x+door.w/2),player.y-(door.y+door.h/2))<75){won=true;say('A porta se abre. Do outro lado há uma escadaria que desce para as profundezas da pousada... FIM DA PRIMEIRA DEMO.');}else say(hasKey?'Chegue perto da porta e toque em INTERAGIR.':'Ainda falta encontrar a chave.')}
+function draw(){
+ctx.clearRect(0,0,960,540);
+ctx.fillStyle='#49372d';ctx.fillRect(0,0,960,540);
+ctx.fillStyle='#604a3a';for(let y=38;y<520;y+=48)for(let x=38;x<920;x+=48){ctx.fillRect(x,y,44,44)}
+ctx.fillStyle='#7a6047';ctx.fillRect(55,55,850,430);
+ctx.fillStyle='#3a2c25';ctx.fillRect(65,65,830,410);
+ctx.fillStyle='#75583f';ctx.fillRect(300,205,330,130);ctx.strokeStyle='#b18b5d';ctx.lineWidth=5;ctx.strokeRect(300,205,330,130);
+ctx.fillStyle='#69452e';ctx.fillRect(90,110,130,60);ctx.fillStyle='#b18b5d';ctx.fillRect(105,123,100,12);
+ctx.fillStyle='#34563c';ctx.beginPath();ctx.arc(820,110,30,0,Math.PI*2);ctx.fill();ctx.fillStyle='#805338';ctx.fillRect(808,130,24,25);
+ctx.fillStyle='#6e472d';for(const w of walls)ctx.fillRect(w.x,w.y,w.w,w.h);
+ctx.fillStyle='#9b6a43';ctx.fillRect(door.x,door.y,door.w,door.h);ctx.strokeStyle='#d0a35d';ctx.lineWidth=4;ctx.strokeRect(door.x,door.y,door.w,door.h);ctx.fillStyle='#f1ca69';ctx.beginPath();ctx.arc(door.x+29,door.y+55,5,0,Math.PI*2);ctx.fill();
+if(!hasKey){ctx.strokeStyle='#f1c94f';ctx.lineWidth=7;ctx.beginPath();ctx.arc(key.x-7,key.y,10,0,Math.PI*2);ctx.moveTo(key.x+2,key.y);ctx.lineTo(key.x+28,key.y);ctx.lineTo(key.x+28,key.y+9);ctx.stroke()}
+ctx.fillStyle='#e4b58a';ctx.beginPath();ctx.arc(player.x,player.y-8,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='#476b91';ctx.fillRect(player.x-12,player.y+2,24,22);ctx.fillStyle='#171311';ctx.fillRect(player.x-5,player.y-11,3,3);ctx.fillRect(player.x+4,player.y-11,3,3);
+ctx.fillStyle='#e9d4b3';ctx.font='16px system-ui';ctx.fillText('RECEPÇÃO',105,95);ctx.fillText('SAÍDA',845,245);
+if(won){ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,960,540);ctx.fillStyle='#f0d69c';ctx.textAlign='center';ctx.font='bold 32px system-ui';ctx.fillText('PRIMEIRA DEMO CONCLUÍDA',480,250);ctx.font='18px system-ui';ctx.fillText('A pousada ainda guarda muitos segredos...',480,290);ctx.textAlign='left'}
+}
+let last=0;function loop(t){let dt=Math.min((t-last)/1000,.04);last=t;let dx=0,dy=0;if(keys.left||keys.a)dx--;if(keys.right||keys.d)dx++;if(keys.up||keys.w)dy--;if(keys.down||keys.s)dy++;if(dx||dy){let n=Math.hypot(dx,dy);move(dx/n*player.speed*dt,dy/n*player.speed*dt)}draw();requestAnimationFrame(loop)}
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if(k===' '||k==='enter')interact()});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[d]=false))});
+document.getElementById('interact').addEventListener('click',interact);document.getElementById('restart').addEventListener('click',reset);
+requestAnimationFrame(loop);
+</script>
+</body></html>
