@@ -12,6 +12,8 @@ var visual_root: Node3D
 var player: CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var animation_clock := 0.0
+var arm_pivots: Array[Node3D] = []
+var leg_pivots: Array[Node3D] = []
 
 func _ready() -> void:
 	patrol_origin = global_position
@@ -43,10 +45,18 @@ func _build_robot_visual() -> void:
 	_piece(BoxMesh.new(), Vector3(0, 1.78, -0.205), Vector3(0.52, 0.13, 0.07), red_glow)
 	for side in [-1.0, 1.0]:
 		_piece(SphereMesh.new(), Vector3(side * 0.48, 1.45, 0), Vector3(0.34, 0.32, 0.34), armor)
-		_piece(CapsuleMesh.new(), Vector3(side * 0.55, 1.02, 0), Vector3(0.25, 0.35, 0.25), dark)
-		_piece(BoxMesh.new(), Vector3(side * 0.55, 0.62, -0.04), Vector3(0.28, 0.24, 0.3), armor)
-		_piece(CapsuleMesh.new(), Vector3(side * 0.22, 0.36, 0), Vector3(0.27, 0.3, 0.28), dark)
-		_piece(BoxMesh.new(), Vector3(side * 0.22, 0.1, -0.1), Vector3(0.34, 0.18, 0.44), armor)
+		var arm := Node3D.new()
+		arm.position = Vector3(side * 0.55, 1.32, 0)
+		visual_root.add_child(arm)
+		arm_pivots.append(arm)
+		_piece_at(arm, CapsuleMesh.new(), Vector3(0, -0.23, 0), Vector3(0.25, 0.35, 0.25), dark)
+		_piece_at(arm, BoxMesh.new(), Vector3(0, -0.55, -0.04), Vector3(0.28, 0.24, 0.3), armor)
+		var leg := Node3D.new()
+		leg.position = Vector3(side * 0.22, 0.58, 0)
+		visual_root.add_child(leg)
+		leg_pivots.append(leg)
+		_piece_at(leg, CapsuleMesh.new(), Vector3(0, -0.19, 0), Vector3(0.27, 0.3, 0.28), dark)
+		_piece_at(leg, BoxMesh.new(), Vector3(0, -0.47, -0.1), Vector3(0.34, 0.18, 0.44), armor)
 	_piece(BoxMesh.new(), Vector3(0, 1.08, -0.3), Vector3(0.32, 0.34, 0.1), armor)
 	var core := OmniLight3D.new()
 	core.position = Vector3(0, 1.15, -0.42)
@@ -73,6 +83,14 @@ func _piece(mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> vo
 	part.material_override = mat
 	visual_root.add_child(part)
 
+func _piece_at(parent: Node3D, mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> void:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.position = pos
+	part.scale = scale_value
+	part.material_override = mat
+	parent.add_child(part)
+
 func _set_visual_emp(active: bool) -> void:
 	if visual_root:
 		var overlay: StandardMaterial3D = null
@@ -97,6 +115,11 @@ func _process(delta: float) -> void:
 		return
 	animation_clock += delta
 	var moving := Vector2(velocity.x, velocity.z).length() > 0.4
+	var stride := sin(animation_clock * (8.0 if moving else 1.6)) * (0.48 if moving else 0.025)
+	for i in range(arm_pivots.size()):
+		arm_pivots[i].rotation.x = stride * (0.8 if i == 0 else -0.8)
+	for i in range(leg_pivots.size()):
+		leg_pivots[i].rotation.x = stride * (1.0 if i == 0 else -1.0)
 	visual_root.position.y = sin(animation_clock * (7.5 if moving else 2.2)) * (0.045 if moving else 0.025)
 	if disabled_timer > 0.0:
 		visual_root.rotation.z = lerpf(visual_root.rotation.z, 0.0, minf(delta * 5.0, 1.0))
