@@ -13,6 +13,8 @@ var health := 100
 var touch_mode := false
 var visual_root: Node3D
 var animation_clock := 0.0
+var arm_pivots: Array[Node3D] = []
+var leg_pivots: Array[Node3D] = []
 
 func _ready() -> void:
 	_build_character_visual()
@@ -56,10 +58,18 @@ func _build_character_visual() -> void:
 	_piece(BoxMesh.new(), Vector3(0, 1.38, 0.23), Vector3(0.42, 0.5, 0.22), dark)
 	for side in [-1.0, 1.0]:
 		_piece(SphereMesh.new(), Vector3(side * 0.39, 1.42, 0), Vector3(0.27, 0.27, 0.27), armor)
-		_piece(CapsuleMesh.new(), Vector3(side * 0.48, 1.08, 0), Vector3(0.23, 0.35, 0.23), suit)
-		_piece(BoxMesh.new(), Vector3(side * 0.49, 0.78, -0.02), Vector3(0.2, 0.2, 0.25), armor)
-		_piece(CapsuleMesh.new(), Vector3(side * 0.17, 0.43, 0), Vector3(0.24, 0.3, 0.25), dark)
-		_piece(BoxMesh.new(), Vector3(side * 0.17, 0.12, -0.08), Vector3(0.27, 0.2, 0.42), suit)
+		var arm := Node3D.new()
+		arm.position = Vector3(side * 0.48, 1.34, 0)
+		visual_root.add_child(arm)
+		arm_pivots.append(arm)
+		_piece_at(arm, CapsuleMesh.new(), Vector3(0, -0.25, 0), Vector3(0.23, 0.35, 0.23), suit)
+		_piece_at(arm, BoxMesh.new(), Vector3(0, -0.53, -0.02), Vector3(0.2, 0.2, 0.25), armor)
+		var leg := Node3D.new()
+		leg.position = Vector3(side * 0.17, 0.62, 0)
+		visual_root.add_child(leg)
+		leg_pivots.append(leg)
+		_piece_at(leg, CapsuleMesh.new(), Vector3(0, -0.2, 0), Vector3(0.24, 0.3, 0.25), dark)
+		_piece_at(leg, BoxMesh.new(), Vector3(0, -0.49, -0.08), Vector3(0.27, 0.2, 0.42), suit)
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(0, 1.35, -0.38)
 	glow.light_color = Color(0.1, 0.7, 1.0)
@@ -84,6 +94,14 @@ func _piece(mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> vo
 	part.scale = scale_value
 	part.material_override = mat
 	visual_root.add_child(part)
+
+func _piece_at(parent: Node3D, mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> void:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.position = pos
+	part.scale = scale_value
+	part.material_override = mat
+	parent.add_child(part)
 
 func _add_input_actions() -> void:
 	_bind_key("move_forward", KEY_W)
@@ -160,11 +178,18 @@ func _process(delta: float) -> void:
 		return
 	animation_clock += delta
 	var moving := Vector2(velocity.x, velocity.z).length() > 0.7
+	var stride := sin(animation_clock * (10.5 if moving else 1.8)) * (0.62 if moving else 0.035)
+	for i in range(arm_pivots.size()):
+		arm_pivots[i].rotation.x = stride * (0.85 if i == 0 else -0.85)
+	for i in range(leg_pivots.size()):
+		leg_pivots[i].rotation.x = stride * (1.0 if i == 0 else -1.0)
 	var bob_amount := 0.055 if moving else 0.018
 	visual_root.position.y = sin(animation_clock * (12.0 if moving else 2.0)) * bob_amount
 	var lean := clampf(-velocity.x * 0.018, -0.12, 0.12)
 	visual_root.rotation.z = lerpf(visual_root.rotation.z, lean, minf(delta * 8.0, 1.0))
 	if dodge_timer > 0.0:
+		for arm in arm_pivots:
+			arm.rotation.x = -0.9
 		visual_root.rotation.x = lerpf(visual_root.rotation.x, -0.22, minf(delta * 12.0, 1.0))
 	else:
 		visual_root.rotation.x = lerpf(visual_root.rotation.x, 0.0, minf(delta * 8.0, 1.0))
