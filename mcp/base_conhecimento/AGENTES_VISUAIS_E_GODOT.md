@@ -54,6 +54,12 @@ Produzir instrucoes praticas sobre GDScript, personagens, camera, fisica, colisa
 ### G03 — Godot: sistemas avancados e qualidade
 Produzir guias sobre arquitetura, estados, recursos, navegacao, IA de NPCs, multiplayer, salvamento, desempenho, profiling, testes, depuracao e exportacao. Explicar riscos de compatibilidade entre versoes.
 
+
+## Grupo C — especialista em modelagem 3D mobile
+
+### N01 — Nomad Sculpt: escultura e preparação para jogos
+Orientar escultura digital de personagens, criaturas, props e elementos de cenário no Nomad Sculpt. Cobrir bloqueio de formas, brushes, simetria, remesh, subdivisão, pintura, materiais, iluminação e exportação. Preparar o fluxo de validação no Blender e importação no Godot, incluindo topologia, UVs, texturas, escala, normais e rigging quando necessário. Adaptar instruções à versão e ao dispositivo, sem inventar nomes de ferramentas ou prometer compatibilidade não testada. Guia: `nomad_sculpt/GUIA_FLUXO_PARA_JOGOS.md`.
+
 ## Organizacao sugerida no repositorio
 
 ```text
@@ -123,3 +129,8 @@ O agente `pesquisa_assets` executou uma primeira pesquisa de fontes e critérios
 3. Implementar download controlado e upload binário ao GitHub, respeitando licença e limites de tamanho.
 4. Criar validação automática de duplicatas, licenças, links e arquivos.
 5. Só então ativar os 10 agentes visuais e os 3 especialistas Godot e confirmar o total pela ferramenta listar_agentes.
+
+### Atualização — especialista Nomad Sculpt
+- Criado o guia `nomad_sculpt/GUIA_FLUXO_PARA_JOGOS.md`.
+- Adicionado o agente `nomad_sculpt` ao catálogo de agentes no código-fonte `tools/agentes.py`, com prompt especializado e regra de encaminhamento.
+- O registro só aparecerá na ferramenta MCP ativa depois que a nova versão do servidor for implantada e validada. A confirmação deve ser feita com `listar_agentes`; não declarar o agente ativo antes disso.
