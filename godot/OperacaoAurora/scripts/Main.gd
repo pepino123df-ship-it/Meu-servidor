@@ -319,7 +319,7 @@ func _build_street_props() -> void:
 	for side in [-1.0, 1.0]:
 		for index in range(7):
 			var z := -30.0 + float(index) * 8.5
-			var x := side * 5.45
+			var x: float = float(side) * 5.45
 			_make_visual_box("Guia_luminosa_%d_%d" % [int(side), index], Vector3(x, 0.08, z), Vector3(0.09, 0.08, 7.2), cyan)
 			if index % 2 == 0:
 				_make_box("Bloco_entulho_%d_%d" % [int(side), index], Vector3(side * 7.2, 0.38, z + 1.8), Vector3(1.2, 0.75, 1.0), Color(0.16, 0.2, 0.23))
