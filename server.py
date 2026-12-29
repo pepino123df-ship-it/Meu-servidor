@@ -11,6 +11,7 @@ from tools.eventos import criar_evento as _evento
 from tools.dialogos import criar_dialogo as _dialogo
 from tools.mundos import criar_mundo as _mundo
 from tools.balanceamento import analisar_balanceamento as _balanceamento
+from tools.agentes import listar_agentes as _listar_agentes, coordenar_tarefa as _coordenar_tarefa
 
 security = TransportSecuritySettings(
     allowed_hosts=[
@@ -25,6 +26,18 @@ mcp = FastMCP(
     json_response=True,
     transport_security=security
 )
+
+@mcp.tool()
+def listar_agentes() -> dict:
+    """Lista os agentes especialistas registrados no MCP."""
+    return _listar_agentes()
+
+
+@mcp.tool()
+def coordenar_tarefa(tarefa: str) -> dict:
+    """Encaminha uma tarefa aos agentes especialistas e retorna um plano de execução."""
+    return _coordenar_tarefa(tarefa)
+
 
 @mcp.tool()
 def criar_personagem(
