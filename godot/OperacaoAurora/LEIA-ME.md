@@ -1,6 +1,6 @@
 # Operação Aurora — jogo base Godot 4
 
-Protótipo jogável 3D de ação em terceira pessoa. Ravi e a Sentinela NEXUS agora usam modelos 3D próprios em GLB, compactados no projeto e carregados pelo script Modelos3D.gd. São modelos estilizados low-poly com cores por vértice; não são modelos realistas de estúdio e ainda não possuem animações.
+Protótipo jogável 3D de ação em terceira pessoa. Ravi e a Sentinela NEXUS agora usam modelos 3D próprios em GLB, incorporados ao script Modelos3D.gd. São modelos estilizados low-poly com cores por vértice; não são modelos realistas de estúdio e ainda não possuem animações.
 
 ## Abrir
 1. Instale Godot 4.x.
