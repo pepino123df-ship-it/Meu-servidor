@@ -14,6 +14,8 @@ AGENTE_FERRAMENTA = {
     "unity": "planejar_cena_unity",
     "gdevelop": "planejar_projeto_gdevelop",
     "godot": "planejar_projeto_godot",
+    "geracao_imagens": "gerar_imagem",
+    "modelagem_3d_ia": "gerar_modelo_3d",
 }
 
 def executar_agente(agente_id: str, entrada: dict[str, Any], ferramentas: dict[str, Callable[..., Any]]) -> dict[str, Any]:
