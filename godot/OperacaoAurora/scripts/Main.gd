@@ -33,12 +33,12 @@ func _build_world() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.38, 0.52, 0.72)
-	env.ambient_light_energy = 0.85
+	env.ambient_light_energy = 1.05
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.12, 0.2, 0.29)
-	env.fog_density = 0.006
+	env.fog_density = 0.0035
 	env.glow_enabled = true
-	env.glow_intensity = 0.55
+	env.glow_intensity = 0.38
 	env.glow_strength = 0.7
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.15
@@ -46,9 +46,9 @@ func _build_world() -> void:
 	add_child(world_env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -25, 0)
-	sun.light_energy = 1.2
+	sun.light_energy = 1.45
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 90.0
+	sun.directional_shadow_max_distance = 110.0
 	add_child(sun)
 	_make_box("Piso", Vector3(0, -0.5, 0), Vector3(70, 1, 70), Color(0.12, 0.16, 0.2))
 	for i in range(8):
@@ -60,6 +60,8 @@ func _build_world() -> void:
 	_build_city_details()
 	_build_side_buildings()
 	_build_street_props()
+	_build_distant_skyline()
+	_build_road_details()
 
 func _make_box(label: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
@@ -326,3 +328,37 @@ func _build_street_props() -> void:
 		var z := -27.0 + float(index) * 11.0
 		_make_box("Pilar_lateral_%d" % index, Vector3(-8.0, 1.7, z), Vector3(0.35, 3.4, 0.35), Color(0.12, 0.2, 0.25))
 		_make_visual_box("Faixa_pilar_%d" % index, Vector3(-7.78, 2.55, z), Vector3(0.06, 0.18, 0.5), cyan)
+
+
+func _build_distant_skyline() -> void:
+	var skyline_mat := StandardMaterial3D.new()
+	skyline_mat.albedo_color = Color(0.035, 0.075, 0.12)
+	var skyline_glass := StandardMaterial3D.new()
+	skyline_glass.albedo_color = Color(0.035, 0.22, 0.3)
+	skyline_glass.emission_enabled = true
+	skyline_glass.emission = Color(0.015, 0.11, 0.18)
+	skyline_glass.emission_energy_multiplier = 0.8
+	for side in [-1.0, 1.0]:
+		for index in range(7):
+			var height := 13.0 + float((index * 7) % 5) * 4.0
+			var x := side * (25.0 + float(index % 3) * 4.0)
+			var z := -42.0 - float(index) * 7.0
+			_make_visual_box("Silhueta_cidade_%d_%d" % [int(side), index], Vector3(x, height * 0.5, z), Vector3(5.0, height, 5.0), skyline_mat)
+			for floor_index in range(int(height / 3.0)):
+				_make_visual_box("Luz_distante_%d_%d_%d" % [int(side), index, floor_index], Vector3(x, 2.0 + float(floor_index) * 3.0, z - 2.54), Vector3(1.5, 0.08, 0.04), skyline_glass)
+
+func _build_road_details() -> void:
+	var road_mark := StandardMaterial3D.new()
+	road_mark.albedo_color = Color(0.28, 0.42, 0.48)
+	var hazard := StandardMaterial3D.new()
+	hazard.albedo_color = Color(0.95, 0.42, 0.08)
+	hazard.emission_enabled = true
+	hazard.emission = Color(0.35, 0.09, 0.01)
+	hazard.emission_energy_multiplier = 0.7
+	for side in [-1.0, 1.0]:
+		for index in range(10):
+			var z := 15.0 - float(index) * 5.0
+			_make_visual_box("Marcacao_pista_%d_%d" % [int(side), index], Vector3(side * 3.65, 0.045, z), Vector3(0.055, 0.025, 1.8), road_mark)
+	for index in range(5):
+		var z := -3.0 - float(index) * 8.0
+		_make_visual_box("Faixa_alerta_%d" % index, Vector3(0.0, 0.055, z), Vector3(8.7, 0.025, 0.09), hazard)
