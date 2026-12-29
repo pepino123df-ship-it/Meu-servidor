@@ -11,6 +11,7 @@ AGENTE_FERRAMENTA = {
     "narrativa_dialogo": "criar_dialogo",
     "mundos": "criar_mundo",
     "balanceamento": "analisar_balanceamento",
+    "pesquisa": "pesquisar_web",
 }
 
 
@@ -22,12 +23,6 @@ def executar_agente(
     """Executa uma ferramenta existente sob responsabilidade de um agente."""
     if not isinstance(entrada, dict):
         return {"erro": "A entrada deve ser um objeto com os parâmetros da ferramenta."}
-
-    if agente_id == "pesquisa":
-        return {
-            "erro": "O agente de pesquisa ainda não possui uma fonte de pesquisa conectada.",
-            "proximo_passo": "Conectar uma ferramenta de pesquisa externa antes de habilitar sua execução.",
-        }
 
     ferramenta_nome = AGENTE_FERRAMENTA.get(agente_id)
     if ferramenta_nome is None:
