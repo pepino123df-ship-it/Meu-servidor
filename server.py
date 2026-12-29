@@ -75,6 +75,9 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "planejar_cena_godot": _planejar_cena_godot,
         "consultar_gemini": _consultar_gemini,
         "pesquisar_assets_polyhaven": _pesquisar_assets_polyhaven,
+        "gerar_imagem": _gerar_imagem,
+        "gerar_modelo_3d": _gerar_modelo_3d,
+        "consultar_tarefa_modelo_3d": _consultar_tarefa_modelo_3d,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
 
