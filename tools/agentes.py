@@ -58,6 +58,13 @@ AGENTES = [
         "ferramentas": ["criar_mundo"]
     },
     {
+        "id": "unity",
+        "nome": "Unity",
+        "area": "Estruturação de projetos Unity e scripts C#",
+        "descricao": "Prepara scripts C# iniciais e hierarquias de cenas para implementação no Unity Editor.",
+        "ferramentas": ["gerar_script_unity", "planejar_cena_unity"]
+    },
+    {
         "id": "balanceamento",
         "nome": "Análise e balanceamento",
         "area": "Consistência e equilíbrio",
