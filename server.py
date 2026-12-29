@@ -60,6 +60,24 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
 
 
 @mcp.tool()
+def pesquisar_web(consulta: str, max_resultados: int = 5) -> dict:
+    """Pesquisa páginas públicas na web e retorna títulos, links e resumos."""
+    return _pesquisar_web(consulta, max_resultados)
+
+
+@mcp.tool()
+def salvar_memoria(projeto: str, agente: str, conteudo: str) -> dict:
+    """Salva uma informação compartilhada vinculada a um projeto e agente."""
+    return _salvar_memoria(projeto, agente, conteudo)
+
+
+@mcp.tool()
+def consultar_memoria(projeto: str, limite: int = 20) -> dict:
+    """Consulta informações salvas na memória compartilhada de um projeto."""
+    return _consultar_memoria(projeto, limite)
+
+
+@mcp.tool()
 def criar_personagem(
     nome: str,
     genero: str,
