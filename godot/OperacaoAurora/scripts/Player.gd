@@ -40,9 +40,9 @@ func _build_character_visual() -> void:
 	_piece(BoxMesh.new(), Vector3(0, 1.38, 0.23), Vector3(0.42, 0.5, 0.22), dark)
 	for side in [-1.0, 1.0]:
 		_piece(SphereMesh.new(), Vector3(side * 0.39, 1.42, 0), Vector3(0.27, 0.27, 0.27), armor)
-		_piece(CapsuleMesh.new(), Vector3(side * 0.48, 1.08, 0), Vector3(0.23, 0.55, 0.23), suit)
+		_piece(CapsuleMesh.new(), Vector3(side * 0.48, 1.08, 0), Vector3(0.23, 0.35, 0.23), suit)
 		_piece(BoxMesh.new(), Vector3(side * 0.49, 0.78, -0.02), Vector3(0.2, 0.2, 0.25), armor)
-		_piece(CapsuleMesh.new(), Vector3(side * 0.17, 0.43, 0), Vector3(0.24, 0.68, 0.25), dark)
+		_piece(CapsuleMesh.new(), Vector3(side * 0.17, 0.43, 0), Vector3(0.24, 0.3, 0.25), dark)
 		_piece(BoxMesh.new(), Vector3(side * 0.17, 0.12, -0.08), Vector3(0.27, 0.2, 0.42), suit)
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(0, 1.35, -0.38)
