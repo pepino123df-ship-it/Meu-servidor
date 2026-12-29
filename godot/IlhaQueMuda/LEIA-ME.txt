@@ -1,0 +1,19 @@
+A ILHA QUE MUDA — PROTÓTIPO GODOT 4
+
+Este é um protótipo 3D simples, feito com formas geométricas e sem arquivos externos.
+
+COMO ABRIR
+1. Extraia o ZIP do repositório.
+2. No Godot, escolha Importar.
+3. Selecione este arquivo: project.godot
+4. Abra o projeto e execute a cena principal.
+
+CONTROLES
+- Use os quatro botões na parte inferior esquerda para andar.
+- No computador, use WASD ou as setas.
+- Encoste nas três esferas azuis para coletar as peças.
+- Chegue ao farol depois de coletar as três peças.
+- Toque em REINICIAR para começar novamente.
+
+NOTA
+Este projeto foi criado por código e ainda precisa ser executado no Godot para validação. Se o Android ficar parado na tela de inicialização, envie uma captura da tela e a versão do Godot.
