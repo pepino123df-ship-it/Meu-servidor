@@ -35,7 +35,7 @@ func _ready() -> void:
 		_build_touch_controls()
 
 func _build_character_visual() -> void:
-	var modelo := MODELOS_3D.carregar_modelo("res://assets/ravi.glb.gz.b64")
+	var modelo := MODELOS_3D.carregar_ravi()
 	if modelo:
 		modelo.name = "Modelo3DRavi"
 		add_child(modelo)
