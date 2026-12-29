@@ -33,8 +33,8 @@ class MainActivity : ComponentActivity() {
  override fun onCreate(savedInstanceState: Bundle?) {
   super.onCreate(savedInstanceState)
   val root = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(30,40,30,20) }
-  server = EditText(this).apply { hint="Servidor HTTPS"; setText("https://meu-servidor-4.onrender.com"); singleLine=true }
-  token = EditText(this).apply { hint="SCREEN_SHARE_TOKEN"; singleLine=true; inputType=129 }
+  server = EditText(this).apply { hint="Servidor HTTPS"; setText("https://meu-servidor-4.onrender.com"); setSingleLine(true) }
+  token = EditText(this).apply { hint="SCREEN_SHARE_TOKEN"; setSingleLine(true); inputType=129 }
   status = TextView(this).apply { text="A transmissão só começa após sua autorização." }
   val start = Button(this).apply {
    text="Iniciar transmissão"
