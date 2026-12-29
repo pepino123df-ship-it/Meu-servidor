@@ -21,11 +21,25 @@ func _ready() -> void:
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.025, 0.045, 0.075)
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.012, 0.035, 0.075)
+	sky_material.sky_horizon_color = Color(0.08, 0.19, 0.27)
+	sky_material.ground_bottom_color = Color(0.012, 0.02, 0.035)
+	sky_material.ground_horizon_color = Color(0.07, 0.12, 0.17)
+	sky_material.sun_angle_max = 18.0
+	sky.sky_material = sky_material
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.45, 0.58, 0.78)
-	env.ambient_light_energy = 0.8
+	env.ambient_light_color = Color(0.38, 0.52, 0.72)
+	env.ambient_light_energy = 0.85
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.12, 0.2, 0.29)
+	env.fog_density = 0.006
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
+	env.glow_strength = 0.7
 	world_env.environment = env
 	add_child(world_env)
 	var sun := DirectionalLight3D.new()
