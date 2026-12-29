@@ -20,6 +20,7 @@ class ScreenCaptureService : Service() {
  companion object {
   const val START="mcp.screen.START"
   const val STOP="mcp.screen.STOP"
+  const val ACTION_ANALYSIS="br.com.mcpscreencapture.ANALYSIS"
   private const val CHANNEL="mcp_screen"
  }
  private var projection:MediaProjection?=null
@@ -65,7 +66,28 @@ class ScreenCaptureService : Service() {
   client=OkHttpClient.Builder().readTimeout(0,TimeUnit.MILLISECONDS).build()
   val req=Request.Builder().url(url).header("Authorization","Bearer "+intent.getStringExtra("token").orEmpty()).build()
   socket=client!!.newWebSocket(req,object:WebSocketListener(){
-   override fun onFailure(webSocket:WebSocket,t:Throwable,response:Response?){ }
+   override fun onOpen(webSocket:WebSocket,response:Response){
+    broadcastStatus("Conectado ao servidor. Analisando a tela...")
+   }
+   override fun onMessage(webSocket:WebSocket,text:String){
+    try{
+     val message=JSONObject(text)
+     when(message.optString("type")){
+      "analysis"->{
+       val result=message.optJSONObject("result")
+       val answer=result?.optString("analise").orEmpty()
+       if(answer.isNotBlank()) sendBroadcast(Intent(ACTION_ANALYSIS).setPackage(packageName).putExtra("text",answer))
+      }
+      "error"->broadcastStatus(message.optString("message","Erro ao enviar quadro."))
+     }
+    }catch(_:Exception){}
+   }
+   override fun onFailure(webSocket:WebSocket,t:Throwable,response:Response?){
+    broadcastStatus("Falha na conexão com o servidor: "+(t.message ?: "erro desconhecido"))
+   }
+   override fun onClosed(webSocket:WebSocket,code:Int,reason:String){
+    broadcastStatus("Conexão encerrada.")
+   }
   })
 
   reader?.setOnImageAvailableListener({src->
@@ -85,6 +107,10 @@ class ScreenCaptureService : Service() {
     socket?.send(msg);lastFrame=now
    }catch(_:Exception){}finally{img.close()}
   },handler)
+ }
+
+ private fun broadcastStatus(text:String){
+  sendBroadcast(Intent(ACTION_ANALYSIS).setPackage(packageName).putExtra("text",text))
  }
 
  private fun stopCapture(){
