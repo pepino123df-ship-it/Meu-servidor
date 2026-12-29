@@ -7,7 +7,7 @@ static func carregar_modelo(caminho_b64: String) -> Node3D:
 		return null
 	var texto := arquivo.get_as_text().strip_edges()
 	var compactado := Marshalls.base64_to_raw(texto)
-	var glb := compactado.decompress_dynamic(FileAccess.COMPRESSION_GZIP)
+	var glb := compactado.decompress_dynamic(50000, FileAccess.COMPRESSION_GZIP)
 	if glb.is_empty():
 		push_error("Falha ao descompactar o modelo 3D: " + caminho_b64)
 		return null
@@ -17,4 +17,4 @@ static func carregar_modelo(caminho_b64: String) -> Node3D:
 	if erro != OK:
 		push_error("Falha ao importar o modelo 3D. Codigo: " + str(erro))
 		return null
-	return documento.generate_scene(estado)
+	return documento.generate_scene(estado) as Node3D
