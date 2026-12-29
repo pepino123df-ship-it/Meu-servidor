@@ -1,19 +1,58 @@
-"""Catalogo inicial de agentes especializados para o MCP de jogos."""
+"""Catalogo de 30 agentes especializados para o MCP de jogos."""
 
 AGENTES = [
-    {"id": "coordenador", "nome": "Coordenador", "area": "Distribuicao e planejamento", "descricao": "Analisa o pedido e encaminha cada parte para o agente especialista adequado.", "ferramentas": ["coordenar_tarefa", "listar_agentes"]},
-    {"id": "pesquisa", "nome": "Pesquisa", "area": "Referencias e investigacao", "descricao": "Organiza perguntas de pesquisa e referencias necessarias.", "ferramentas": ["pesquisar_web"]},
-    {"id": "personagens", "nome": "Personagens", "area": "Personagens e relacoes", "descricao": "Planeja fichas, personalidades, objetivos, historias e relacoes.", "ferramentas": ["criar_personagem"]},
-    {"id": "inimigos", "nome": "Inimigos", "area": "Criaturas e adversarios", "descricao": "Planeja inimigos, atributos, comportamentos e fraquezas.", "ferramentas": ["criar_inimigo"]},
-    {"id": "combate", "nome": "Combate", "area": "Regras e batalhas", "descricao": "Planeja sistemas de combate, dano, defesa e condicoes de vitoria.", "ferramentas": ["criar_sistema_combate"]},
-    {"id": "missoes", "nome": "Missoes", "area": "Objetivos e progressao", "descricao": "Planeja missoes, etapas, escolhas e consequencias.", "ferramentas": ["criar_missao"]},
-    {"id": "narrativa", "nome": "Narrativa", "area": "Historia, dialogos e eventos", "descricao": "Desenvolve acontecimentos, dialogos e estrutura narrativa.", "ferramentas": ["criar_evento", "criar_dialogo"]},
-    {"id": "mundos", "nome": "Mundos", "area": "Cenarios e ambientacao", "descricao": "Planeja mundos, regioes, ambientes e descricoes.", "ferramentas": ["criar_mundo"]},
-    {"id": "unity", "nome": "Unity", "area": "Estruturacao de projetos Unity e scripts C#", "descricao": "Prepara scripts C# iniciais e hierarquias de cenas para implementacao no Unity Editor.", "ferramentas": ["gerar_script_unity", "planejar_cena_unity"]},
-    {"id": "gdevelop", "nome": "Criador Mobile (GDevelop)", "area": "Planejamento de jogos 2D e mobile", "descricao": "Planeja projetos, cenas, objetos e logica de eventos para implementar no GDevelop.", "ferramentas": ["gerar_projeto_gdevelop", "planejar_projeto_gdevelop", "planejar_eventos_gdevelop"]},
-    {"id": "godot", "nome": "Criador 3D (Godot)", "area": "Planejamento de jogos 2D e 3D", "descricao": "Planeja projetos Godot, dimensoes, plataformas e arvores de nos de cenas.", "ferramentas": ["planejar_projeto_godot", "planejar_cena_godot"]},
-    {"id": "balanceamento", "nome": "Analise e balanceamento", "area": "Consistencia e equilibrio", "descricao": "Analisa atributos numericos e aponta possiveis desequilibrios.", "ferramentas": ["analisar_balanceamento"]}
+    {"id": "coordenador", "nome": "Coordenador-chefe", "area": "Distribuicao e planejamento", "descricao": "Analisa pedidos, distribui tarefas e consolida resultados.", "ferramentas": ["coordenar_tarefa", "listar_agentes"]},
+    {"id": "pesquisa", "nome": "Pesquisa geral", "area": "Referencias e investigacao", "descricao": "Organiza pesquisas e verifica referencias.", "ferramentas": ["pesquisar_web"]},
+    {"id": "personagens", "nome": "Personagens", "area": "Personagens e relacoes", "descricao": "Planeja fichas, personalidades, objetivos e relacoes.", "ferramentas": ["criar_personagem"]},
+    {"id": "inimigos", "nome": "Inimigos", "area": "Criaturas e adversarios", "descricao": "Planeja inimigos, atributos e comportamentos.", "ferramentas": ["criar_inimigo"]},
+    {"id": "combate", "nome": "Combate", "area": "Regras e batalhas", "descricao": "Planeja dano, defesa e condicoes de vitoria.", "ferramentas": ["criar_sistema_combate"]},
+    {"id": "missoes", "nome": "Missoes", "area": "Objetivos e progressao", "descricao": "Cria missoes, etapas, escolhas e consequencias.", "ferramentas": ["criar_missao"]},
+    {"id": "narrativa", "nome": "Narrativa", "area": "Historia e dialogos", "descricao": "Desenvolve historias, acontecimentos e dialogos.", "ferramentas": ["criar_evento", "criar_dialogo"]},
+    {"id": "mundos", "nome": "Mundos", "area": "Cenarios e ambientacao", "descricao": "Planeja mundos, regioes e ambientes.", "ferramentas": ["criar_mundo"]},
+    {"id": "unity", "nome": "Especialista Unity", "area": "Unity e C#", "descricao": "Prepara scripts e cenas para Unity.", "ferramentas": ["gerar_script_unity", "planejar_cena_unity"]},
+    {"id": "gdevelop", "nome": "Especialista GDevelop", "area": "Jogos 2D e mobile", "descricao": "Planeja projetos, cenas e eventos GDevelop.", "ferramentas": ["gerar_projeto_gdevelop", "planejar_projeto_gdevelop", "planejar_eventos_gdevelop"]},
+    {"id": "godot", "nome": "Especialista Godot", "area": "Godot 2D e 3D", "descricao": "Planeja projetos e cenas Godot.", "ferramentas": ["planejar_projeto_godot", "planejar_cena_godot", "gerar_projeto_godot"]},
+    {"id": "balanceamento", "nome": "Balanceamento", "area": "Consistencia e equilibrio", "descricao": "Analisa atributos e equilibrio de jogo.", "ferramentas": ["analisar_balanceamento"]},
+    {"id": "pesquisa_apis", "nome": "Pesquisa de APIs", "area": "APIs e integracoes", "descricao": "Compara APIs, documentacao, limites, custos e facilidade de integracao.", "ferramentas": ["consultar_gemini"]},
+    {"id": "pesquisa_ia", "nome": "Pesquisa de IA", "area": "Modelos de inteligencia artificial", "descricao": "Compara modelos de IA, visao, audio, texto e geracao.", "ferramentas": ["consultar_gemini"]},
+    {"id": "pesquisa_engines", "nome": "Pesquisa de engines", "area": "Motores de jogos", "descricao": "Investiga engines, plugins e compatibilidade de plataformas.", "ferramentas": ["consultar_gemini"]},
+    {"id": "pesquisa_assets", "nome": "Pesquisa de assets", "area": "Modelos e recursos visuais", "descricao": "Encontra bibliotecas de modelos 2D/3D, texturas e licencas.", "ferramentas": ["consultar_gemini"]},
+    {"id": "pesquisa_audio", "nome": "Pesquisa de audio", "area": "Som e musica", "descricao": "Investiga APIs, bibliotecas e formatos de audio para jogos.", "ferramentas": ["consultar_gemini"]},
+    {"id": "programacao", "nome": "Programacao", "area": "Codigo e arquitetura", "descricao": "Analisa codigo, propoe implementacoes e explica solucoes.", "ferramentas": ["consultar_gemini"]},
+    {"id": "arquitetura", "nome": "Arquitetura de jogos", "area": "Estrutura de projetos", "descricao": "Desenha sistemas, modulos e organizacao de projetos.", "ferramentas": ["consultar_gemini"]},
+    {"id": "mapas", "nome": "Mapas e terrenos", "area": "Mapas e geografia de jogo", "descricao": "Planeja mapas, terrenos, biomas e navegacao.", "ferramentas": ["consultar_gemini"]},
+    {"id": "fases", "nome": "Criacao de fases", "area": "Level design", "descricao": "Desenha fases, desafios, ritmo e progressao.", "ferramentas": ["consultar_gemini"]},
+    {"id": "interfaces", "nome": "Interfaces e HUD", "area": "UX e interface", "descricao": "Planeja menus, HUD, inventarios e acessibilidade visual.", "ferramentas": ["consultar_gemini"]},
+    {"id": "animacao", "nome": "Animacao", "area": "Animacao 2D e 3D", "descricao": "Planeja estados, transicoes, rigs e animacoes.", "ferramentas": ["consultar_gemini"]},
+    {"id": "fisica", "nome": "Fisica de jogos", "area": "Movimento e simulacao", "descricao": "Planeja movimento, colisao, gravidade e interacoes fisicas.", "ferramentas": ["consultar_gemini"]},
+    {"id": "multiplayer", "nome": "Multiplayer", "area": "Jogos online", "descricao": "Planeja salas, sincronizacao, latencia e arquitetura multiplayer.", "ferramentas": ["consultar_gemini"]},
+    {"id": "salvamento", "nome": "Salvamento e dados", "area": "Persistencia de progresso", "descricao": "Planeja saves, checkpoints, perfis e sincronizacao de dados.", "ferramentas": ["consultar_gemini"]},
+    {"id": "testes", "nome": "Testes e qualidade", "area": "QA e validacao", "descricao": "Cria planos de teste e identifica casos de erro.", "ferramentas": ["consultar_gemini"]},
+    {"id": "desempenho", "nome": "Desempenho", "area": "Otimizacao", "descricao": "Analisa gargalos e sugere otimizacoes de CPU, GPU e memoria.", "ferramentas": ["consultar_gemini"]},
+    {"id": "acessibilidade", "nome": "Acessibilidade", "area": "Acessibilidade em jogos", "descricao": "Avalia legibilidade, controles, legendas e opcoes inclusivas.", "ferramentas": ["consultar_gemini"]},
+    {"id": "publicacao", "nome": "Publicacao", "area": "Preparacao e distribuicao", "descricao": "Planeja builds, requisitos e preparacao para lojas e Web.", "ferramentas": ["consultar_gemini"]},
 ]
+
+PROMPTS_ESPECIALISTAS = {
+    "pesquisa_apis": "Voce e especialista em pesquisa de APIs para desenvolvimento de jogos. Compare documentacao oficial, recursos, autenticacao, limites, custos e riscos. Nao invente dados; indique o que precisa ser verificado.",
+    "pesquisa_ia": "Voce e pesquisador de modelos e APIs de inteligencia artificial para jogos. Compare capacidades, precos conhecidos, limites e privacidade; sinalize dados que podem mudar.",
+    "pesquisa_engines": "Voce e especialista em engines e plugins de jogos. Compare compatibilidade, exportacao, requisitos e curva de aprendizado.",
+    "pesquisa_assets": "Voce e pesquisador de bibliotecas de assets 2D/3D. Verifique formatos, licencas, atribuicao e uso comercial.",
+    "pesquisa_audio": "Voce e especialista em APIs e bibliotecas de audio para jogos. Compare efeitos, voz, musica, licencas e limites.",
+    "programacao": "Voce e engenheiro de software para jogos. Analise requisitos e proponha codigo seguro, claro e compativel.",
+    "arquitetura": "Voce e arquiteto de software para jogos. Proponha modulos, fluxo de dados e estrutura que possa crescer.",
+    "mapas": "Voce e designer de mapas e terrenos. Planeje biomas, navegacao, pontos de interesse e orientacao do jogador.",
+    "fases": "Voce e level designer. Planeje objetivos, ritmo, desafios, checkpoints e progressao.",
+    "interfaces": "Voce e designer de UX/UI para jogos. Planeje menus, HUD, feedback, controles e acessibilidade.",
+    "animacao": "Voce e especialista em animacao de jogos. Planeje estados, transicoes, ciclos e requisitos tecnicos.",
+    "fisica": "Voce e especialista em fisica de jogos. Explique movimento, colisao, gravidade e parametros de forma segura.",
+    "multiplayer": "Voce e arquiteto multiplayer. Planeje salas, sincronizacao, autoridade do servidor e tratamento de latencia.",
+    "salvamento": "Voce e especialista em persistencia de jogos. Planeje saves, checkpoints, versionamento e recuperacao de dados.",
+    "testes": "Voce e engenheiro de qualidade de jogos. Monte casos de teste, criterios de aceite e verificacoes reproduziveis.",
+    "desempenho": "Voce e especialista em desempenho de jogos. Identifique gargalos provaveis e proponha medicao e otimizacao.",
+    "acessibilidade": "Voce e consultor de acessibilidade em jogos. Avalie controles, contraste, legendas, leitura e opcoes inclusivas.",
+    "publicacao": "Voce e especialista em preparar jogos para distribuicao. Planeje builds, requisitos tecnicos, metadados e checklist de publicacao."
+}
 
 REGRAS = [
     (("personagem", "heroi", "protagonista", "npc"), "personagens"),
@@ -22,20 +61,37 @@ REGRAS = [
     (("missao", "objetivo", "recompensa", "quest"), "missoes"),
     (("dialogo", "fala", "conversa", "historia", "roteiro"), "narrativa"),
     (("evento", "acontecimento"), "narrativa"),
-    (("mundo", "mapa", "cenario", "ambiente", "regiao"), "mundos"),
+    (("mundo", "cenario", "ambiente", "regiao"), "mundos"),
     (("unity", "unity editor", "c#", "csharp", "gameobject"), "unity"),
-    (("gdevelop", "jogo mobile", "jogo para celular", "jogo android", "jogo 2d"), "gdevelop"),
-    (("godot", "jogo 3d", "projeto 3d", "godot 3d"), "godot"),
+    (("gdevelop",), "gdevelop"),
+    (("godot",), "godot"),
     (("balanceamento", "equilibrio", "atributos", "estatisticas"), "balanceamento"),
-    (("pesquisa", "referencia", "inspiracao", "investigar"), "pesquisa"),
+    (("api", "integracao"), "pesquisa_apis"),
+    (("inteligencia artificial", "modelo de ia", "gemini", "openai"), "pesquisa_ia"),
+    (("engine", "motor de jogo"), "pesquisa_engines"),
+    (("asset", "modelo 3d", "textura"), "pesquisa_assets"),
+    (("audio", "som", "musica", "efeito sonoro"), "pesquisa_audio"),
+    (("codigo", "programar", "script", "bug"), "programacao"),
+    (("arquitetura", "estrutura do projeto"), "arquitetura"),
+    (("mapa", "terreno", "bioma"), "mapas"),
+    (("fase", "level design", "fase do jogo"), "fases"),
+    (("interface", "hud", "menu"), "interfaces"),
+    (("animacao", "animar"), "animacao"),
+    (("fisica", "colisao", "gravidade"), "fisica"),
+    (("multiplayer", "online", "servidor de jogo"), "multiplayer"),
+    (("salvar progresso", "save", "checkpoint"), "salvamento"),
+    (("teste", "qualidade", "qa"), "testes"),
+    (("desempenho", "otimizacao", "fps"), "desempenho"),
+    (("acessibilidade", "legenda", "contraste"), "acessibilidade"),
+    (("publicar", "publicacao", "exportar jogo", "build"), "publicacao"),
 ]
 
 def listar_agentes() -> dict:
-    """Retorna o catalogo de agentes especializados disponiveis."""
+    """Retorna o catalogo de agentes especialistas disponiveis."""
     return {
         "total": len(AGENTES),
         "agentes": AGENTES,
-        "observacao": "O catalogo define especialidades e ferramentas. Os agentes executam funcoes deterministicas; autonomia por IA exige integracao adicional de modelo."
+        "observacao": "Os 12 agentes originais mantem ferramentas especializadas. Os 18 novos usam o Gemini com instrucoes especificas; pesquisas externas devem ser conferidas em fontes oficiais."
     }
 
 
