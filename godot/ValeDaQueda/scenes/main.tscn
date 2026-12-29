@@ -1,9 +1,9 @@
-[gd_scene load_steps=11 format=3 uid="uid://b4k8n82vx1m2f"]
+[gd_scene load_steps=17 format=3 uid="uid://b4k8n82vx1m2f"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
 
-[sub_resource type="CapsuleShape3Dch" id="CapsuleShape3D_player"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_nilo"]
 
@@ -34,6 +34,9 @@ albedo_color = Color(0.5, 0.3, 0.1)
 [sub_resource type="BoxMesh" id="BoxMesh_lever"]
 size = Vector3(0.5, 1.5, 0.5)
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_symbol"]
+radius = 0.8
+
 [sub_resource type="BoxMesh" id="BoxMesh_symbol"]
 size = Vector3(1, 1, 1)
 
@@ -45,11 +48,11 @@ emission = Color(0.9, 0.8, 0.1)
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="-"]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, -0.75, 0.433013, 0, 20, 0)
 shadow_enabled = true
 
-[node name="Environment" type="Node3D" parent="-"]
+[node name="Environment" type="Node3D" parent="."]
 
 [node name="Ground" type="StaticBody3D" parent="Environment"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 50)
@@ -59,7 +62,7 @@ mesh = SubResource("BoxMesh_floor")
 surface_material_override/0 = SubResource("StandardMaterial3D_floor")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/Ground"]
-shape = SubResource("BoxShape3D_floor")
+shape = SubResource("SphereShape3D_symbol")
 
 [node name="Tower" type="MeshInstance3D" parent="Environment"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 110)
@@ -85,7 +88,7 @@ mesh = SubResource("BoxMesh_symbol")
 surface_material_override/0 = SubResource("StandardMaterial3D_symbol")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/Symbol1"]
-shape = SubResource("BoxShape3D_floor")
+shape = SubResource("SphereShape3D_symbol")
 
 [node name="Symbol2" type="Area3D" parent="Environment" groups=["collectibles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1, 60)
@@ -95,7 +98,7 @@ mesh = SubResource("BoxMesh_symbol")
 surface_material_override/0 = SubResource("StandardMaterial3D_symbol")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/Symbol2"]
-shape = SubResource("BoxShape3D_floor")
+shape = SubResource("SphereShape3D_symbol")
 
 [node name="Symbol3" type="Area3D" parent="Environment" groups=["collectibles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 90)
@@ -105,9 +108,9 @@ mesh = SubResource("BoxMesh_symbol")
 surface_material_override/0 = SubResource("StandardMaterial3D_symbol")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/Symbol3"]
-shape = SubResource("BoxShape3D_floor")
+shape = SubResource("SphereShape3D_symbol")
 
-[node name="Player" type="CharacterBody3D" parent="-"]
+[node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 script = ExtResource("2_player")
 
@@ -129,7 +132,7 @@ spring_length = 5.0
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
 
-[node name="HUD" type="CanvasLayer" parent="-"]
+[node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Control" type="Control" parent="HUD"]
 layout_mode = 3
