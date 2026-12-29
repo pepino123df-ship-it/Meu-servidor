@@ -2,7 +2,7 @@
 import os
 
 
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 
 def status_gemini() -> dict:
@@ -38,11 +38,11 @@ def consultar_gemini(prompt: str, contexto: str = "", modelo: str = "") -> dict:
         try:
             partes = []
             if contexto.strip():
-                partes.append("CONTEXTO:\n" + contexto.strip())
-            partes.append("PEDIDO:\n" + prompt)
+                partes.append("CONTEXTO:\\n" + contexto.strip())
+            partes.append("PEDIDO:\\n" + prompt)
             resposta = client.models.generate_content(
                 model=(modelo or DEFAULT_MODEL),
-                contents="\n\n".join(partes),
+                contents="\\n\\n".join(partes),
             )
             texto = resposta.text or ""
             if not texto:
