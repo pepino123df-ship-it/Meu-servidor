@@ -17,6 +17,7 @@ from tools.pesquisa import pesquisar_web as _pesquisar_web
 from tools.memoria import salvar_memoria as _salvar_memoria, consultar_memoria as _consultar_memoria
 from tools.unity import gerar_script_unity as _gerar_script_unity, planejar_cena_unity as _planejar_cena_unity
 from tools.gdevelop import planejar_projeto_gdevelop as _planejar_projeto_gdevelop, planejar_eventos_gdevelop as _planejar_eventos_gdevelop
+from tools.godot import planejar_projeto_godot as _planejar_projeto_godot, planejar_cena_godot as _planejar_cena_godot
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
@@ -45,7 +46,7 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "pesquisar_web": _pesquisar_web, "gerar_script_unity": _gerar_script_unity,
         "planejar_cena_unity": _planejar_cena_unity,
         "planejar_projeto_gdevelop": _planejar_projeto_gdevelop,
-        "planejar_eventos_gdevelop": _planejar_eventos_gdevelop,
+        "planejar_eventos_gdevelop": _planejar_eventos_gdevelop,\n        "planejar_projeto_godot": _planejar_projeto_godot,\n        "planejar_cena_godot": _planejar_cena_godot,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
 
@@ -90,6 +91,18 @@ def planejar_projeto_gdevelop(nome_jogo: str, genero: str, descricao: str, plata
 def planejar_eventos_gdevelop(cena: str, mecanica: str, condicoes: list[str], acoes: list[str]) -> dict:
     """Organiza a logica de uma mecanica em condicoes e acoes para GDevelop."""
     return _planejar_eventos_gdevelop(cena, mecanica, condicoes, acoes)
+
+
+@mcp.tool()
+def planejar_projeto_godot(nome_jogo: str, genero: str, descricao: str, dimensao: str = "3D", plataformas: list[str] | None = None) -> dict:
+    """Cria um plano estruturado de projeto para implementar no Godot."""
+    return _planejar_projeto_godot(nome_jogo, genero, descricao, dimensao, plataformas)
+
+
+@mcp.tool()
+def planejar_cena_godot(nome_cena: str, objetivo: str, nos: list[str], dimensao: str = "3D") -> dict:
+    """Planeja a arvore de nos de uma cena Godot."""
+    return _planejar_cena_godot(nome_cena, objetivo, nos, dimensao)
 
 
 @mcp.tool()
