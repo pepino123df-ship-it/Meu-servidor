@@ -32,9 +32,22 @@ from tools.geracao_visual import gerar_imagem as _gerar_imagem, gerar_modelo_3d 
 from tools.imagens_referencia import pesquisar_imagens_referencia as _pesquisar_imagens_referencia
 from tools.avaliacao_jogos import submeter_jogo_ao_conselho as _submeter_jogo_ao_conselho
 from tools.provedores_ia import status_provedores_ia as _status_provedores_ia
+from tools.arquivos_jogo import enviar_pasta_para_jogo as _enviar_pasta_para_jogo, baixar_pasta_do_jogo as _baixar_pasta_do_jogo
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
+
+
+@mcp.tool()
+def enviar_pasta_para_jogo(repositorio: str, pasta_destino: str, arquivos: list[dict], branch: str = "main") -> dict:
+    """Envia uma pasta de recursos para o projeto no GitHub. Arquivos usam caminho_relativo e conteudo_base64."""
+    return _enviar_pasta_para_jogo(repositorio, pasta_destino, arquivos, branch)
+
+
+@mcp.tool()
+def baixar_pasta_do_jogo(repositorio: str, pasta: str, branch: str = "main") -> dict:
+    """Baixa somente a pasta solicitada do projeto GitHub em um ZIP base64."""
+    return _baixar_pasta_do_jogo(repositorio, pasta, branch)
 
 
 @mcp.tool()
