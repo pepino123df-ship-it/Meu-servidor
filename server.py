@@ -1,5 +1,8 @@
 import os
 import uvicorn
+from pathlib import Path
+from starlette.responses import FileResponse
+from starlette.routing import Route
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
@@ -162,6 +165,12 @@ def analisar_balanceamento(atributos: dict[str, float]) -> dict:
     return _balanceamento(atributos)
 
 
+async def pagina_jogo(request):
+    arquivo = Path(__file__).parent / "web" / "jogo.html"
+    return FileResponse(arquivo, media_type="text/html")
+
+
 if __name__ == "__main__":
     app = mcp.streamable_http_app()
+    app.routes.append(Route("/jogar", pagina_jogo, methods=["GET"]))
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
