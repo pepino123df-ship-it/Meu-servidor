@@ -100,7 +100,7 @@ func _build_hud() -> void:
 
 func _process(delta: float) -> void:
 	contact_cooldown = maxf(0.0, contact_cooldown - delta)
-	var player_node := get_node_or_null("RaviCosta")
+	var player_node := get_node_or_null("RaviCosta") as CharacterBody3D
 	if player_node == null:
 		return
 	var current_health := int(player_node.get("health"))
