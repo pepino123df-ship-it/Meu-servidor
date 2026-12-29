@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const MODELOS_3D = preload("res://scripts/Modelos3D.gd")
+
 const SPEED := 6.0
 const DODGE_SPEED := 13.0
 const MOUSE_SENSITIVITY := 0.0025
@@ -33,6 +35,11 @@ func _ready() -> void:
 		_build_touch_controls()
 
 func _build_character_visual() -> void:
+	var modelo := MODELOS_3D.carregar_modelo("res://assets/ravi.glb.gz.b64")
+	if modelo:
+		modelo.name = "Modelo3DRavi"
+		add_child(modelo)
+		return
 	var suit := _material(Color(0.055, 0.22, 0.31), 0.72)
 	var armor := _material(Color(0.12, 0.62, 0.72), 0.5)
 	var dark := _material(Color(0.025, 0.045, 0.065), 0.82)
