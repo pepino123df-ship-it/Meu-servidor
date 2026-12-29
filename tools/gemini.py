@@ -15,6 +15,43 @@ def status_gemini() -> dict:
     }
 
 
+def analisar_tela(frames: list[dict]) -> dict:
+    """Analisa quadros temporários da tela; não grava imagens em disco."""
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return {"sucesso": False, "erro": "Gemini API não configurada."}
+    if not frames or len(frames) > 10:
+        return {"sucesso": False, "erro": "Envie de 1 a 10 quadros."}
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=api_key)
+        try:
+            contents = [
+                "Analise estes quadros da tela em ordem. Descreva apenas o que é visível e ajude com a tarefa indicada. "
+                "Não tente inferir senhas, códigos, dados pessoais ou informações ocultas. "
+                "Se houver conteúdo sensível, avise para o usuário pausar o compartilhamento."
+            ]
+            for frame in frames:
+                contents.append(types.Part.from_bytes(
+                    data=frame["data"], mime_type=frame["mime_type"]
+                ))
+            response = client.models.generate_content(
+                model=DEFAULT_MODEL, contents=contents
+            )
+            return {
+                "sucesso": bool(response.text),
+                "provedor": "Google Gemini",
+                "modelo": DEFAULT_MODEL,
+                "analise": response.text or "Não foi possível interpretar os quadros."
+            }
+        finally:
+            client.close()
+    except Exception as exc:
+        return {"sucesso": False, "erro": f"Falha na análise: {type(exc).__name__}: {exc}"}
+
+
 def consultar_gemini(prompt: str, contexto: str = "", modelo: str = "") -> dict:
     """Envia um pedido de texto ao Gemini e retorna a resposta."""
     api_key = os.getenv("GEMINI_API_KEY")
