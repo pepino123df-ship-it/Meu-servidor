@@ -1,11 +1,13 @@
 import os
+import asyncio
 import json
 import base64
 import hmac
 import uvicorn
 from pathlib import Path
 from starlette.responses import FileResponse, JSONResponse
-from starlette.routing import Route
+from starlette.routing import Route, WebSocketRoute
+from starlette.websockets import WebSocketDisconnect
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
@@ -183,6 +185,50 @@ def analisar_balanceamento(atributos: dict[str, float]) -> dict:
 
 
 
+
+async def transmitir_tela(websocket):
+    """Recebe quadros contínuos via WebSocket e analisa lotes temporários."""
+    token = os.getenv("SCREEN_SHARE_TOKEN", "")
+    supplied = websocket.headers.get("authorization", "")
+    supplied = supplied[7:] if supplied.lower().startswith("bearer ") else ""
+    if not token or not supplied or not hmac.compare_digest(supplied, token):
+        await websocket.close(code=4401)
+        return
+    await websocket.accept()
+    frames = []
+    try:
+        while True:
+            message = await websocket.receive_json()
+            if message.get("type") != "frame":
+                continue
+            if message.get("mime_type") != "image/jpeg":
+                await websocket.send_json({"type": "error", "message": "Formato inválido."})
+                continue
+            encoded = message.get("data", "")
+            if not isinstance(encoded, str) or len(encoded) > 1600000:
+                await websocket.send_json({"type": "error", "message": "Quadro muito grande."})
+                continue
+            try:
+                data = base64.b64decode(encoded, validate=True)
+            except Exception:
+                await websocket.send_json({"type": "error", "message": "Quadro inválido."})
+                continue
+            if not data.startswith(bytes.fromhex("ffd8ff")) or len(data) > 1200000:
+                await websocket.send_json({"type": "error", "message": "JPEG inválido ou acima do limite."})
+                continue
+            frames.append({"mime_type": "image/jpeg", "data": data})
+            if len(frames) >= 5:
+                batch = frames
+                frames = []
+                result = await asyncio.to_thread(_analisar_tela, batch)
+                batch.clear()
+                await websocket.send_json({"type": "analysis", "result": result})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        frames.clear()
+
+
 async def analisar_quadros_tela(request):
     """Recebe até 10 quadros temporários autenticados; não salva imagens."""
     token = os.getenv("SCREEN_SHARE_TOKEN", "")
@@ -243,4 +289,5 @@ if __name__ == "__main__":
     app.routes.append(Route("/", pagina_portal, methods=["GET"]))
     app.routes.append(Route("/jogar", pagina_jogo, methods=["GET"]))
     app.routes.append(Route("/screen/analyze", analisar_quadros_tela, methods=["POST"]))
+    app.routes.append(WebSocketRoute("/screen/stream", transmitir_tela))
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
