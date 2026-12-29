@@ -49,7 +49,7 @@ func _build_world() -> void:
     _make_box("Teto", Vector3(0, 4.2, 0), Vector3(20, 0.4, 24), Color(0.10, 0.095, 0.09))
     _make_box("Parede esquerda", Vector3(-10, 2, 0), Vector3(0.4, 4, 24), Color(0.28, 0.24, 0.21))
     _make_box("Parede direita", Vector3(10, 2, 0), Vector3(0.4, 4, 24), Color(0.28, 0.24, 0.21))
-    _make_box("Parede fundo", Vector3(0, 2, -12), Vector3(20, 4, 0.4), Color(0.25, 0.22, 0.20))
+    _make_box("Parede fundo esquerda", Vector3(-5.7, 2, -12), Vector3(8.6, 4, 0.4), Color(0.25, 0.22, 0.20))\n    _make_box("Parede fundo direita", Vector3(5.7, 2, -12), Vector3(8.6, 4, 0.4), Color(0.25, 0.22, 0.20))\n    _make_box("Parede acima da saida", Vector3(0, 3.55, -12), Vector3(3.0, 0.9, 0.4), Color(0.25, 0.22, 0.20))
     _make_box("Parede entrada", Vector3(0, 2, 12), Vector3(20, 4, 0.4), Color(0.25, 0.22, 0.20))
 
     # Divisórias que formam a recepção e o corredor.
@@ -95,7 +95,7 @@ func _build_world() -> void:
     key_ring.material_override = _mat(Color(0.95, 0.72, 0.22), 0.65, 0.25)
     key_node.add_child(key_ring)
 
-    exit_door = _make_box("Porta de saida", Vector3(0, 1.5, -11.72), Vector3(2.2, 3.0, 0.18), Color(0.12, 0.055, 0.035), false)
+    exit_door = _make_box("Porta de saida", Vector3(0, 1.5, -11.72), Vector3(2.2, 3.0, 0.18), Color(0.12, 0.055, 0.035), true)
     _make_box("Placa saida", Vector3(0, 3.35, -11.55), Vector3(1.4, 0.28, 0.08), Color(0.48, 0.12, 0.08), false)
 
     # Silhueta distante: elemento de suspense, sem combate.
