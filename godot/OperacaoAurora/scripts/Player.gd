@@ -8,6 +8,7 @@ var camera_pivot: Node3D
 var dodge_timer := 0.0
 var emp_cooldown := 0.0
 var health := 100
+var touch_mode := false
 
 func _ready() -> void:
 	_build_character_visual()
@@ -27,6 +28,9 @@ func _ready() -> void:
 	camera.current = true
 	camera_pivot.add_child(camera)
 	_add_input_actions()
+	touch_mode = DisplayServer.is_touchscreen_available()
+	if touch_mode:
+		_build_touch_controls()
 
 func _build_character_visual() -> void:
 	var suit := _material(Color(0.055, 0.22, 0.31), 0.72)
@@ -89,14 +93,53 @@ func _bind_key(action: String, key: Key) -> void:
 		event.physical_keycode = key
 		InputMap.action_add_event(action, event)
 
+
+func _build_touch_controls() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "ControlesCelular"
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(root)
+	_add_touch_button(root, "↑", Vector2(112, -174), "move_forward", Vector2(58, 58))
+	_add_touch_button(root, "↓", Vector2(112, -54), "move_back", Vector2(58, 58))
+	_add_touch_button(root, "←", Vector2(52, -114), "move_left", Vector2(58, 58))
+	_add_touch_button(root, "→", Vector2(172, -114), "move_right", Vector2(58, 58))
+	_add_touch_button(root, "ESQUIVA", Vector2(-230, -84), "dodge", Vector2(100, 58))
+	_add_touch_button(root, "EMP", Vector2(-118, -154), "emp", Vector2(92, 58))
+	_add_touch_button(root, "USAR", Vector2(-118, -84), "interact", Vector2(92, 58))
+
+func _add_touch_button(root: Control, caption: String, offset: Vector2, action: String, button_size: Vector2) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.size = button_size
+	button.anchor_left = 0.0 if offset.x >= 0.0 else 1.0
+	button.anchor_right = button.anchor_left
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.position = offset
+	button.add_theme_font_size_override("font_size", 16)
+	button.modulate = Color(0.75, 0.9, 1.0, 0.88)
+	root.add_child(button)
+	button.button_down.connect(func(): Input.action_press(action))
+	button.button_up.connect(func(): Input.action_release(action))
+	button.tree_exiting.connect(func(): Input.action_release(action))
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputScreenDrag and touch_mode:
+		if event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
+			rotate_y(-event.relative.x * MOUSE_SENSITIVITY * 1.8)
+			camera_pivot.rotate_x(-event.relative.y * MOUSE_SENSITIVITY * 1.8)
+			camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-55), deg_to_rad(35))
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
 		camera_pivot.rotate_x(-event.relative.y * MOUSE_SENSITIVITY)
 		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-55), deg_to_rad(35))
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+	if not touch_mode and event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
