@@ -126,7 +126,7 @@ func _physics_process(delta: float) -> void:
 			dodge_timer = 0.22
 	if Input.is_action_just_pressed("emp") and emp_cooldown <= 0.0:
 		emp_cooldown = 1.5
-		var enemy := get_parent().get_node_or_null("SentinelaNEXUS")
+		var enemy := get_parent().get_node_or_null("SentinelaNEXUS") as CharacterBody3D
 		if enemy and global_position.distance_to(enemy.global_position) < 10.0 and enemy.has_method("disable_temporarily"):
 			enemy.disable_temporarily(3.0)
 	emp_cooldown = maxf(0.0, emp_cooldown - delta)
