@@ -26,7 +26,7 @@ from tools.memoria import salvar_memoria as _salvar_memoria, consultar_memoria a
 from tools.unity import gerar_script_unity as _gerar_script_unity, planejar_cena_unity as _planejar_cena_unity
 from tools.gdevelop import gerar_projeto_gdevelop as _gerar_projeto_gdevelop, planejar_projeto_gdevelop as _planejar_projeto_gdevelop, planejar_eventos_gdevelop as _planejar_eventos_gdevelop
 from tools.godot import planejar_projeto_godot as _planejar_projeto_godot, planejar_cena_godot as _planejar_cena_godot
-from tools.gemini import consultar_gemini as _consultar_gemini, status_gemini as _status_gemini, analisar_tela as _analisar_tela
+from tools.gemini import consultar_gemini as _consultar_gemini, status_gemini as _status_gemini, analisar_tela as _analisar_tela, gerar_arquivos_godot as _gerar_arquivos_godot
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
@@ -128,6 +128,11 @@ def planejar_eventos_gdevelop(cena: str, mecanica: str, condicoes: list[str], ac
 def planejar_projeto_godot(nome_jogo: str, genero: str, descricao: str, dimensao: str = "3D", plataformas: list[str] | None = None) -> dict:
     """Cria um plano estruturado de projeto para implementar no Godot."""
     return _planejar_projeto_godot(nome_jogo, genero, descricao, dimensao, plataformas)
+
+@mcp.tool()
+def gerar_projeto_godot(nome_jogo: str, genero: str, descricao: str, dimensao: str = "3D", plataforma: str = "Android") -> dict:
+    """Gera arquivos-fonte completos de um prototipo Godot usando Gemini."""
+    return _gerar_arquivos_godot(nome_jogo, genero, descricao, dimensao, plataforma)
 
 
 @mcp.tool()
