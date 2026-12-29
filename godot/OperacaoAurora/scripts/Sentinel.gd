@@ -1,7 +1,5 @@
 extends CharacterBody3D
 
-const MODELOS_3D = preload("res://scripts/Modelos3D.gd")
-
 const PATROL_SPEED := 2.0
 const CHASE_SPEED := 3.4
 const DETECTION_RANGE := 13.0
@@ -28,41 +26,49 @@ func _ready() -> void:
 	add_child(collision)
 
 func _build_robot_visual() -> void:
-	visual_root = MODELOS_3D.carregar_nexus()
-	if visual_root:
-		visual_root.name = "Modelo3DNEXUS"
-		add_child(visual_root)
-		return
 	visual_root = Node3D.new()
-	visual_root.name = "NEXUSVisualAnimado"
+	visual_root.name = "NEXUSModelo3D"
 	add_child(visual_root)
-	body_material = _material(Color(0.2, 0.25, 0.31), 0.42)
-	var armor := _material(Color(0.72, 0.19, 0.12), 0.38)
-	var dark := _material(Color(0.035, 0.055, 0.075), 0.72)
-	var red_glow := _material(Color(1.0, 0.035, 0.02), 0.22, true)
-	_piece(CapsuleMesh.new(), Vector3(0, 1.05, 0), Vector3(0.8, 0.9, 0.55), body_material)
-	_piece(SphereMesh.new(), Vector3(0, 1.78, 0), Vector3(0.48, 0.38, 0.42), dark)
-	_piece(BoxMesh.new(), Vector3(0, 1.78, -0.205), Vector3(0.52, 0.13, 0.07), red_glow)
+	body_material = _material(Color(0.12, 0.17, 0.22), 0.42)
+	var armor := _material(Color(0.42, 0.12, 0.1), 0.36)
+	var dark := _material(Color(0.025, 0.035, 0.05), 0.72)
+	var red_glow := _material(Color(1.0, 0.035, 0.018), 0.2, true)
+	var steel := _material(Color(0.32, 0.4, 0.46), 0.3)
+	# Chassi central e placas frontais
+	_piece(BoxMesh.new(), Vector3(0, 1.12, 0), Vector3(0.82, 0.86, 0.5), body_material)
+	_piece(BoxMesh.new(), Vector3(0, 1.18, -0.285), Vector3(0.66, 0.58, 0.1), armor)
+	_piece(BoxMesh.new(), Vector3(0, 1.2, -0.35), Vector3(0.34, 0.28, 0.045), dark)
+	_piece(BoxMesh.new(), Vector3(0, 1.2, -0.38), Vector3(0.22, 0.08, 0.035), red_glow)
+	_piece(BoxMesh.new(), Vector3(0, 0.68, 0.12), Vector3(0.58, 0.22, 0.55), dark)
+	# Cabeça blindada, sensores e antena
+	_piece(BoxMesh.new(), Vector3(0, 1.82, -0.015), Vector3(0.62, 0.42, 0.52), dark)
+	_piece(BoxMesh.new(), Vector3(0, 1.82, -0.29), Vector3(0.48, 0.12, 0.06), red_glow)
+	_piece(CylinderMesh.new(), Vector3(0, 2.12, 0.08), Vector3(0.045, 0.22, 0.045), steel)
+	_piece(SphereMesh.new(), Vector3(0, 2.25, 0.08), Vector3(0.09, 0.09, 0.09), red_glow)
+	# Mochila de energia
+	_piece(BoxMesh.new(), Vector3(0, 1.25, 0.34), Vector3(0.56, 0.72, 0.22), dark)
+	_piece(BoxMesh.new(), Vector3(0, 1.28, 0.47), Vector3(0.32, 0.42, 0.08), steel)
 	for side in [-1.0, 1.0]:
-		_piece(SphereMesh.new(), Vector3(side * 0.48, 1.45, 0), Vector3(0.34, 0.32, 0.34), armor)
+		_piece(SphereMesh.new(), Vector3(side * 0.49, 1.47, 0), Vector3(0.3, 0.31, 0.32), armor)
 		var arm := Node3D.new()
-		arm.position = Vector3(side * 0.55, 1.32, 0)
+		arm.position = Vector3(side * 0.57, 1.39, 0)
 		visual_root.add_child(arm)
 		arm_pivots.append(arm)
-		_piece_at(arm, CapsuleMesh.new(), Vector3(0, -0.23, 0), Vector3(0.25, 0.35, 0.25), dark)
-		_piece_at(arm, BoxMesh.new(), Vector3(0, -0.55, -0.04), Vector3(0.28, 0.24, 0.3), armor)
+		_piece_at(CapsuleMesh.new(), Vector3(0, -0.22, 0), Vector3(0.22, 0.31, 0.22), dark)
+		_piece_at(BoxMesh.new(), Vector3(0, -0.46, -0.035), Vector3(0.32, 0.25, 0.3), armor)
+		_piece_at(CapsuleMesh.new(), Vector3(0, -0.66, -0.04), Vector3(0.17, 0.19, 0.17), steel)
 		var leg := Node3D.new()
-		leg.position = Vector3(side * 0.22, 0.58, 0)
+		leg.position = Vector3(side * 0.23, 0.64, 0)
 		visual_root.add_child(leg)
 		leg_pivots.append(leg)
-		_piece_at(leg, CapsuleMesh.new(), Vector3(0, -0.19, 0), Vector3(0.27, 0.3, 0.28), dark)
-		_piece_at(leg, BoxMesh.new(), Vector3(0, -0.47, -0.1), Vector3(0.34, 0.18, 0.44), armor)
-	_piece(BoxMesh.new(), Vector3(0, 1.08, -0.3), Vector3(0.32, 0.34, 0.1), armor)
+		_piece_at(CapsuleMesh.new(), Vector3(0, -0.18, 0), Vector3(0.24, 0.28, 0.24), dark)
+		_piece_at(BoxMesh.new(), Vector3(0, -0.39, -0.025), Vector3(0.32, 0.16, 0.32), armor)
+		_piece_at(BoxMesh.new(), Vector3(0, -0.56, -0.11), Vector3(0.36, 0.16, 0.43), dark)
 	var core := OmniLight3D.new()
-	core.position = Vector3(0, 1.15, -0.42)
-	core.light_color = Color(1.0, 0.08, 0.025)
-	core.light_energy = 0.8
-	core.omni_range = 3.0
+	core.position = Vector3(0, 1.15, -0.46)
+	core.light_color = Color(1.0, 0.055, 0.02)
+	core.light_energy = 0.75
+	core.omni_range = 2.8
 	visual_root.add_child(core)
 
 func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
