@@ -30,7 +30,6 @@ REGRAS = [
     (("pesquisa", "referencia", "inspiracao", "investigar"), "pesquisa"),
 ]
 
-
 def listar_agentes() -> dict:
     """Retorna o catalogo de agentes especializados disponiveis."""
     return {
