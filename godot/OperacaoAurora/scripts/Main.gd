@@ -6,7 +6,9 @@ const ENEMY_SCRIPT = preload("res://scripts/Sentinel.gd")
 var objective_complete := false
 var hud: Label
 var status_label: Label
+var health_label: Label
 var sentinel: CharacterBody3D
+var contact_cooldown := 0.0
 
 func _ready() -> void:
 	_build_world()
@@ -84,13 +86,27 @@ func _build_hud() -> void:
 	status_label.add_theme_font_size_override("font_size", 17)
 	status_label.text = "Objetivo: alcance o repetidor azul. Pressione E para desativar."
 	layer.add_child(status_label)
+	health_label = Label.new()
+	health_label.position = Vector2(24, 88)
+	health_label.add_theme_font_size_override("font_size", 17)
+	health_label.text = "INTEGRIDADE: 100%"
+	layer.add_child(health_label)
 	var help := Label.new()
 	help.position = Vector2(24, 660)
 	help.add_theme_font_size_override("font_size", 15)
 	help.text = "WASD: mover  |  Mouse: olhar  |  ESPACO: esquiva  |  CLIQUE: pulso EMP  |  E: interagir  |  ESC: soltar mouse"
 	layer.add_child(help)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	contact_cooldown = maxf(0.0, contact_cooldown - delta)
+	var active_player := get_node_or_null("RaviCosta")
+	if active_player:
+		health_label.text = "INTEGRIDADE: %d%%" % active_player.health
+		if sentinel and active_player.global_position.distance_to(sentinel.global_position) < 1.7 and contact_cooldown <= 0.0:
+			active_player.health = maxi(0, active_player.health - 10)
+			contact_cooldown = 1.0
+			if active_player.health == 0:
+				status_label.text = "RAVI FOI DESABILITADO — REINICIE A MISSÃO."
 	if objective_complete:
 		status_label.text = "REPETIDOR DESATIVADO — ROTA PARA O ABRIGO LIBERADA!"
 		return
