@@ -15,6 +15,7 @@ from tools.agentes import listar_agentes as _listar_agentes, coordenar_tarefa as
 from tools.orquestrador import executar_agente as _executar_agente
 from tools.pesquisa import pesquisar_web as _pesquisar_web
 from tools.memoria import salvar_memoria as _salvar_memoria, consultar_memoria as _consultar_memoria
+from tools.unity import gerar_script_unity as _gerar_script_unity, planejar_cena_unity as _planejar_cena_unity
 
 security = TransportSecuritySettings(
     allowed_hosts=[
@@ -75,6 +76,18 @@ def salvar_memoria(projeto: str, agente: str, conteudo: str) -> dict:
 def consultar_memoria(projeto: str, limite: int = 20) -> dict:
     """Consulta informações salvas na memória compartilhada de um projeto."""
     return _consultar_memoria(projeto, limite)
+
+
+@mcp.tool()
+def gerar_script_unity(nome_classe: str, descricao: str, incluir_update: bool = True) -> dict:
+    """Gera uma estrutura inicial de script C# para Unity."""
+    return _gerar_script_unity(nome_classe, descricao, incluir_update)
+
+
+@mcp.tool()
+def planejar_cena_unity(nome_cena: str, objetivo: str, objetos: list[str]) -> dict:
+    """Planeja a hierarquia de uma cena Unity sem alterar o Editor."""
+    return _planejar_cena_unity(nome_cena, objetivo, objetos)
 
 
 @mcp.tool()
