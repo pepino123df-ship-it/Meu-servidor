@@ -36,6 +36,7 @@ func _build_world() -> void:
 		_make_box("Predio_lateral_%d" % i, Vector3(25, 4, -18 + float(i) * 6), Vector3(6, 8 + float(i % 2) * 5, 5), Color(0.1, 0.17, 0.23))
 	_make_box("Repetidor", Vector3(0, 3, -25), Vector3(2, 6, 2), Color(0.1, 0.55, 0.75))
 	_make_box("Plataforma_repetidor", Vector3(0, 0.15, -25), Vector3(7, 0.3, 7), Color(0.18, 0.28, 0.34))
+	_build_city_details()
 
 func _make_box(label: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
@@ -100,3 +101,46 @@ func _process(_delta: float) -> void:
 		status_label.text = "Objetivo: alcance o repetidor azul. Sentinela NEXUS ativa."
 	if Input.is_action_just_pressed("interact") and player and player.global_position.distance_to(Vector3(0, 0, -25)) < 4.0:
 		objective_complete = true
+
+func _build_city_details() -> void:
+	_make_box("Avenida_central", Vector3(0, 0.015, -5), Vector3(9, 0.04, 58), Color(0.08, 0.12, 0.16))
+	for i in range(12):
+		var z := -31.0 + float(i) * 5.0
+		_make_box("Faixa_avenida_%02d" % i, Vector3(0, 0.05, z), Vector3(0.16, 0.025, 2.2), Color(0.25, 0.65, 0.75))
+	var window_mat := StandardMaterial3D.new()
+	window_mat.albedo_color = Color(0.12, 0.55, 0.72)
+	window_mat.emission_enabled = true
+	window_mat.emission = Color(0.04, 0.28, 0.42)
+	window_mat.emission_energy_multiplier = 1.4
+	for i in range(8):
+		var x := -24.0 + float(i) * 7.0
+		var floors := 3 + (i % 3)
+		for floor_index in range(floors):
+			for column in range(2):
+				var wx := x - 1.25 + float(column) * 2.5
+				var wy := 2.0 + float(floor_index) * 3.0
+				_make_visual_box("Janela_%d_%d_%d" % [i, floor_index, column], Vector3(wx, wy, -19.42), Vector3(0.8, 1.15, 0.08), window_mat)
+	for i in range(6):
+		var z := -26.0 + float(i) * 9.0
+		_make_box("Poste_%d" % i, Vector3(-6.2, 2.0, z), Vector3(0.16, 4.0, 0.16), Color(0.18, 0.25, 0.3))
+		_make_box("Braco_poste_%d" % i, Vector3(-5.55, 3.85, z), Vector3(1.4, 0.12, 0.12), Color(0.18, 0.25, 0.3))
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(-5.0, 3.7, z)
+		lamp.light_color = Color(0.18, 0.72, 0.95)
+		lamp.light_energy = 1.1
+		lamp.omni_range = 8.0
+		add_child(lamp)
+	for i in range(4):
+		var z := -2.0 - float(i) * 7.0
+		_make_box("Barreira_%d" % i, Vector3(4.6, 0.65, z), Vector3(1.8, 1.3, 0.35), Color(0.72, 0.32, 0.1))
+		_make_box("Faixa_barreira_%d" % i, Vector3(4.6, 0.67, z - 0.19), Vector3(1.2, 0.22, 0.04), Color(0.95, 0.72, 0.22))
+
+func _make_visual_box(label: String, pos: Vector3, size: Vector3, material: Material) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.material_override = material
+	mesh.position = pos
+	add_child(mesh)
