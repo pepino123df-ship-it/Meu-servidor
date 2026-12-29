@@ -74,7 +74,7 @@ REGRAS = [
     (("dialogo", "diálogo", "fala", "conversa", "historia", "história", "roteiro"), "narrativa"),
     (("evento", "acontecimento"), "narrativa"),
     (("mundo", "mapa", "cenario", "cenário", "ambiente", "regiao", "região"), "mundos"),
-    (("balanceamento", "equilibrio", "equilíbrio", "atributos", "estatisticas", "estatísticas"), "balanceamento"),
+    (("unity", "unity editor", "c#", "csharp", "gameobject"), "unity"),\n    (("balanceamento", "equilibrio", "equilíbrio", "atributos", "estatisticas", "estatísticas"), "balanceamento"),
     (("pesquisa", "referencia", "referência", "inspiracao", "inspiração", "investigar"), "pesquisa"),
 ]
 
