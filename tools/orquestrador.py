@@ -14,7 +14,7 @@ AGENTE_FERRAMENTA = {
     "unity": "planejar_cena_unity",
     "gdevelop": "planejar_projeto_gdevelop",
     "godot": "planejar_projeto_godot",
-    "geracao_imagens": "pesquisar_imagens_referencia",
+    "geracao_imagens": "gerar_imagem",\n    "referencias_visuais": "pesquisar_imagens_referencia",
     "modelagem_3d_ia": "gerar_modelo_3d",
 }
 
