@@ -21,9 +21,22 @@ from tools.memoria import salvar_memoria as _salvar_memoria, consultar_memoria a
 from tools.unity import gerar_script_unity as _gerar_script_unity, planejar_cena_unity as _planejar_cena_unity
 from tools.gdevelop import gerar_projeto_gdevelop as _gerar_projeto_gdevelop, planejar_projeto_gdevelop as _planejar_projeto_gdevelop, planejar_eventos_gdevelop as _planejar_eventos_gdevelop
 from tools.godot import planejar_projeto_godot as _planejar_projeto_godot, planejar_cena_godot as _planejar_cena_godot
+from tools.gemini import consultar_gemini as _consultar_gemini, status_gemini as _status_gemini
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
+
+
+@mcp.tool()
+def status_gemini() -> dict:
+    """Verifica se a integração Gemini está configurada sem expor a chave."""
+    return _status_gemini()
+
+
+@mcp.tool()
+def consultar_gemini(prompt: str, contexto: str = "", modelo: str = "") -> dict:
+    """Consulta o Google Gemini para raciocínio, planejamento e geração de texto ou código."""
+    return _consultar_gemini(prompt, contexto, modelo)
 
 
 @mcp.tool()
@@ -53,6 +66,7 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "planejar_eventos_gdevelop": _planejar_eventos_gdevelop,
         "planejar_projeto_godot": _planejar_projeto_godot,
         "planejar_cena_godot": _planejar_cena_godot,
+        "consultar_gemini": _consultar_gemini,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
 
