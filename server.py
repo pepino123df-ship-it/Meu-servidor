@@ -28,7 +28,8 @@ from tools.gdevelop import gerar_projeto_gdevelop as _gerar_projeto_gdevelop, pl
 from tools.godot import planejar_projeto_godot as _planejar_projeto_godot, planejar_cena_godot as _planejar_cena_godot
 from tools.gemini import consultar_gemini as _consultar_gemini, status_gemini as _status_gemini, analisar_tela as _analisar_tela, gerar_arquivos_godot as _gerar_arquivos_godot
 from tools.polyhaven import pesquisar_assets_polyhaven as _pesquisar_assets_polyhaven, obter_arquivos_asset_polyhaven as _obter_arquivos_asset_polyhaven
-from tools.geracao_visual import gerar_imagem as _gerar_imagem, gerar_modelo_3d as _gerar_modelo_3d, consultar_tarefa_modelo_3d as _consultar_tarefa_modelo_3d, status_geracao_visual as _status_geracao_visual\nfrom tools.imagens_referencia import pesquisar_imagens_referencia as _pesquisar_imagens_referencia
+from tools.geracao_visual import gerar_imagem as _gerar_imagem, gerar_modelo_3d as _gerar_modelo_3d, consultar_tarefa_modelo_3d as _consultar_tarefa_modelo_3d, status_geracao_visual as _status_geracao_visual
+from tools.imagens_referencia import pesquisar_imagens_referencia as _pesquisar_imagens_referencia
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
@@ -74,7 +75,8 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "planejar_projeto_godot": _planejar_projeto_godot,
         "planejar_cena_godot": _planejar_cena_godot,
         "consultar_gemini": _consultar_gemini,
-        "pesquisar_assets_polyhaven": _pesquisar_assets_polyhaven,\n        "pesquisar_imagens_referencia": _pesquisar_imagens_referencia,
+        "pesquisar_assets_polyhaven": _pesquisar_assets_polyhaven,
+        "pesquisar_imagens_referencia": _pesquisar_imagens_referencia,
         "gerar_imagem": _gerar_imagem,
         "gerar_modelo_3d": _gerar_modelo_3d,
         "consultar_tarefa_modelo_3d": _consultar_tarefa_modelo_3d,
@@ -207,6 +209,12 @@ def analisar_balanceamento(atributos: dict[str, float]) -> dict:
     return _balanceamento(atributos)
 
 
+
+
+@mcp.tool()
+def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: int = 12) -> dict:
+    """Pesquisa imagens de referencia gratuitas e informa licencas no Wikimedia Commons."""
+    return _pesquisar_imagens_referencia(consulta, categoria, limite)
 
 
 @mcp.tool()
