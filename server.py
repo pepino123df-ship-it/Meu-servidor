@@ -30,6 +30,7 @@ from tools.gemini import consultar_gemini as _consultar_gemini, status_gemini as
 from tools.polyhaven import pesquisar_assets_polyhaven as _pesquisar_assets_polyhaven, obter_arquivos_asset_polyhaven as _obter_arquivos_asset_polyhaven
 from tools.geracao_visual import gerar_imagem as _gerar_imagem, gerar_modelo_3d as _gerar_modelo_3d, consultar_tarefa_modelo_3d as _consultar_tarefa_modelo_3d, status_geracao_visual as _status_geracao_visual
 from tools.imagens_referencia import pesquisar_imagens_referencia as _pesquisar_imagens_referencia
+from tools.avaliacao_jogos import submeter_jogo_ao_conselho as _submeter_jogo_ao_conselho
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
@@ -82,6 +83,12 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "consultar_tarefa_modelo_3d": _consultar_tarefa_modelo_3d,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
+
+
+@mcp.tool()
+def submeter_jogo_ao_conselho(nome: str, descricao: str, genero: str, aspectos: dict) -> dict:
+    """Submete um jogo ao Tribunal, ao veto do Coordenador-chefe e, se aprovado, ao Galinha."""
+    return _submeter_jogo_ao_conselho(nome, descricao, genero, aspectos)
 
 
 @mcp.tool()
