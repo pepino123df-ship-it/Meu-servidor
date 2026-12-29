@@ -1,23 +1,30 @@
-# Operação Aurora — protótipo Godot 4
+# Operação Aurora — jogo base Godot 4
 
-Protótipo 3D inicial de ação em terceira pessoa, usando apenas recursos 3D criados por código para evitar dependência de assets externos nesta etapa.
+Protótipo jogável 3D de ação em terceira pessoa. Os personagens e o repetidor são montados com malhas 3D e materiais criados por código; ainda não são modelos artísticos finais.
 
 ## Abrir
 1. Instale Godot 4.x.
-2. Importe este diretório pelo Project Manager.
-3. Abra `project.godot` e execute o projeto.
+2. No Project Manager, importe esta pasta.
+3. Abra o projeto e execute a cena principal com F6/F5 (F5).
 
 ## Controles
 - WASD: movimentar Ravi.
 - Mouse: controlar a câmera.
 - Espaço: esquiva.
-- Clique esquerdo: pulso EMP para desativar temporariamente a Sentinela NEXUS quando estiver próxima.
-- E: interagir com o repetidor quando estiver perto.
+- Clique esquerdo: pulso EMP; desativa temporariamente a Sentinela quando ela está próxima.
+- E: desativar o repetidor quando estiver perto.
 - Esc: liberar o cursor.
+- R: reiniciar depois de Ravi perder toda a integridade.
 
-## Estado atual
-- Cenário urbano procedural simplificado.
-- Personagem controlável e câmera em terceira pessoa.
-- Sentinela com patrulha lateral e estado temporário de desativação.
-- Objetivo de alcançar e desligar o repetidor.
-- Ainda é um protótipo técnico: sem arte final, áudio, animações, combate completo, menus ou exportação Android validada.
+## Objetivo da missão
+Atravesse o Distrito Aurora, evite a Sentinela NEXUS ou use o pulso EMP para ganhar tempo e aproxime-se do repetidor azul. Pressione E para desativá-lo e concluir a missão.
+
+## Sistemas incluídos
+- Cenário urbano procedural com prédios, janelas luminosas, avenida, postes e barreiras.
+- Ravi com câmera em terceira pessoa, movimentação, esquiva e integridade.
+- Sentinela NEXUS com patrulha, detecção, perseguição e contato que reduz a integridade.
+- Pulso EMP com recarga e desativação temporária da Sentinela.
+- Objetivo de missão, HUD, estado de derrota e reinício.
+
+## Limitações conhecidas
+Esta é uma primeira base de jogo, não uma versão final. A arte é procedural e estilizada; ainda faltam animações completas, áudio, variedade de inimigos, níveis adicionais, menus, salvamento, controles touch para Android e testes de exportação. O projeto ainda precisa ser aberto e executado no Godot 4 para validação de runtime.
