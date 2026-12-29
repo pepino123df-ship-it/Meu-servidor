@@ -33,7 +33,7 @@ func _physics_process(delta):
 	if touch_joystick_vector != Vector2.ZERO:
 		input_dir = touch_joystick_vector
 
-	var direction = (camera_pivot.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	var direction = (camera_pivot.transform.basis * Vector3(input_dir.x, 0, -input_dir.y)).normalized()
 	direction.y = 0
 
 	if direction != Vector3.ZERO:
