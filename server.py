@@ -56,6 +56,8 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "criar_mundo": _mundo,
         "analisar_balanceamento": _balanceamento,
         "pesquisar_web": _pesquisar_web,
+        "gerar_script_unity": _gerar_script_unity,
+        "planejar_cena_unity": _planejar_cena_unity,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
 
