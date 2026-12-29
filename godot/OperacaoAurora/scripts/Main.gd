@@ -37,7 +37,7 @@ func _build_world() -> void:
 		var x := -24.0 + float(i) * 7.0
 		_make_box("Predio_%d" % i, Vector3(x, 5, -22), Vector3(5, 10 + float(i % 3) * 4, 5), Color(0.12, 0.2, 0.27))
 		_make_box("Predio_lateral_%d" % i, Vector3(25, 4, -18 + float(i) * 6), Vector3(6, 8 + float(i % 2) * 5, 5), Color(0.1, 0.17, 0.23))
-	_make_box("Repetidor", Vector3(0, 3, -25), Vector3(2, 6, 2), Color(0.1, 0.55, 0.75))
+	_build_repeater()
 	_make_box("Plataforma_repetidor", Vector3(0, 0.15, -25), Vector3(7, 0.3, 7), Color(0.18, 0.28, 0.34))
 	_build_city_details()
 
@@ -177,3 +177,58 @@ func _make_visual_box(label: String, pos: Vector3, size: Vector3, material: Mate
 	mesh.material_override = material
 	mesh.position = pos
 	add_child(mesh)
+
+func _build_repeater() -> void:
+	var tower := StaticBody3D.new()
+	tower.name = "Repetidor"
+	tower.position = Vector3(0, 0, -25)
+	var collision := CollisionShape3D.new()
+	var collision_shape := CylinderShape3D.new()
+	collision_shape.radius = 0.65
+	collision_shape.height = 6.0
+	collision.shape = collision_shape
+	collision.position.y = 3.0
+	tower.add_child(collision)
+	var mast := MeshInstance3D.new()
+	var mast_mesh := CylinderMesh.new()
+	mast_mesh.top_radius = 0.12
+	mast_mesh.bottom_radius = 0.48
+	mast_mesh.height = 5.8
+	mast.mesh = mast_mesh
+	mast.position.y = 3.0
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.12, 0.22, 0.29)
+	metal.metallic = 0.75
+	metal.roughness = 0.3
+	mast.material_override = metal
+	tower.add_child(mast)
+	var signal_mat := StandardMaterial3D.new()
+	signal_mat.albedo_color = Color(0.08, 0.75, 1.0)
+	signal_mat.emission_enabled = true
+	signal_mat.emission = Color(0.02, 0.55, 1.0)
+	signal_mat.emission_energy_multiplier = 2.5
+	for ring_index in range(3):
+		var ring := MeshInstance3D.new()
+		var ring_mesh := CylinderMesh.new()
+		ring_mesh.top_radius = 0.85
+		ring_mesh.bottom_radius = 0.85
+		ring_mesh.height = 0.1
+		ring.mesh = ring_mesh
+		ring.position.y = 1.2 + float(ring_index) * 1.65
+		ring.material_override = signal_mat
+		tower.add_child(ring)
+	var beacon := MeshInstance3D.new()
+	var beacon_mesh := SphereMesh.new()
+	beacon_mesh.radius = 0.34
+	beacon_mesh.height = 0.68
+	beacon.mesh = beacon_mesh
+	beacon.position.y = 6.1
+	beacon.material_override = signal_mat
+	tower.add_child(beacon)
+	var light := OmniLight3D.new()
+	light.position.y = 5.8
+	light.light_color = Color(0.05, 0.65, 1.0)
+	light.light_energy = 2.2
+	light.omni_range = 10.0
+	tower.add_child(light)
+	add_child(tower)
