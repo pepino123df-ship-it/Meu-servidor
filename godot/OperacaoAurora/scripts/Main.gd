@@ -40,11 +40,15 @@ func _build_world() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.55
 	env.glow_strength = 0.7
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.15
 	world_env.environment = env
 	add_child(world_env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -25, 0)
 	sun.light_energy = 1.2
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 90.0
 	add_child(sun)
 	_make_box("Piso", Vector3(0, -0.5, 0), Vector3(70, 1, 70), Color(0.12, 0.16, 0.2))
 	for i in range(8):
@@ -54,6 +58,8 @@ func _build_world() -> void:
 	_build_repeater()
 	_make_box("Plataforma_repetidor", Vector3(0, 0.15, -25), Vector3(7, 0.3, 7), Color(0.18, 0.28, 0.34))
 	_build_city_details()
+	_build_side_buildings()
+	_build_street_props()
 
 func _make_box(label: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
@@ -249,3 +255,59 @@ func _build_repeater() -> void:
 	light.omni_range = 10.0
 	tower.add_child(light)
 	add_child(tower)
+
+
+func _build_side_buildings() -> void:
+	var facade := StandardMaterial3D.new()
+	facade.albedo_color = Color(0.055, 0.105, 0.15)
+	facade.roughness = 0.78
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.025, 0.19, 0.26)
+	glass.metallic = 0.25
+	glass.roughness = 0.22
+	glass.emission_enabled = true
+	glass.emission = Color(0.015, 0.12, 0.2)
+	glass.emission_energy_multiplier = 1.1
+	var trim := StandardMaterial3D.new()
+	trim.albedo_color = Color(0.08, 0.48, 0.62)
+	trim.emission_enabled = true
+	trim.emission = Color(0.025, 0.24, 0.36)
+	trim.emission_energy_multiplier = 1.6
+	for side in [-1.0, 1.0]:
+		for index in range(5):
+			var z := -29.0 + float(index) * 12.0
+			var height := 10.0 + float((index * 3 + int(side)) % 4) * 2.2
+			var x := side * 13.0
+			_make_box("Torre_%d_%d" % [int(side), index], Vector3(x, height * 0.5, z), Vector3(7.0, height, 8.0), Color(0.055, 0.095, 0.14))
+			for floor_index in range(int(height / 2.4)):
+				for column in range(3):
+					var wx := x - 2.25 + float(column) * 2.25
+					var wy := 1.4 + float(floor_index) * 2.35
+					var wz := z - 4.04 if side < 0.0 else z - 4.04
+					_make_visual_box("Vidro_%d_%d_%d_%d" % [int(side), index, floor_index, column], Vector3(wx, wy, wz), Vector3(1.25, 1.25, 0.07), glass)
+			_make_visual_box("Linha_torre_%d_%d" % [int(side), index], Vector3(x, height * 0.72, z - 4.1), Vector3(6.7, 0.12, 0.12), trim)
+			_make_visual_box("Marquise_%d_%d" % [int(side), index], Vector3(x, 0.35, z - 4.35), Vector3(7.4, 0.35, 0.9), facade)
+
+func _build_street_props() -> void:
+	var cyan := StandardMaterial3D.new()
+	cyan.albedo_color = Color(0.025, 0.55, 0.78)
+	cyan.emission_enabled = true
+	cyan.emission = Color(0.015, 0.3, 0.55)
+	cyan.emission_energy_multiplier = 2.0
+	var amber := StandardMaterial3D.new()
+	amber.albedo_color = Color(0.85, 0.34, 0.08)
+	amber.emission_enabled = true
+	amber.emission = Color(0.45, 0.12, 0.015)
+	amber.emission_energy_multiplier = 1.3
+	for side in [-1.0, 1.0]:
+		for index in range(7):
+			var z := -30.0 + float(index) * 8.5
+			var x := side * 5.45
+			_make_visual_box("Guia_luminosa_%d_%d" % [int(side), index], Vector3(x, 0.08, z), Vector3(0.09, 0.08, 7.2), cyan)
+			if index % 2 == 0:
+				_make_box("Bloco_entulho_%d_%d" % [int(side), index], Vector3(side * 7.2, 0.38, z + 1.8), Vector3(1.2, 0.75, 1.0), Color(0.16, 0.2, 0.23))
+				_make_visual_box("Sinal_alerta_%d_%d" % [int(side), index], Vector3(side * 7.2, 0.82, z + 1.25), Vector3(0.72, 0.12, 0.06), amber)
+	for index in range(5):
+		var z := -27.0 + float(index) * 11.0
+		_make_box("Pilar_lateral_%d" % index, Vector3(-8.0, 1.7, z), Vector3(0.35, 3.4, 0.35), Color(0.12, 0.2, 0.25))
+		_make_visual_box("Faixa_pilar_%d" % index, Vector3(-7.78, 2.55, z), Vector3(0.06, 0.18, 0.5), cyan)
