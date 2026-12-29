@@ -294,7 +294,7 @@ func _build_side_buildings() -> void:
 		for index in range(5):
 			var z := -29.0 + float(index) * 12.0
 			var height := 10.0 + float((index * 3 + int(side)) % 4) * 2.2
-			var x := side * 13.0
+			var x: float = float(side) * 13.0
 			_make_box("Torre_%d_%d" % [int(side), index], Vector3(x, height * 0.5, z), Vector3(7.0, height, 8.0), Color(0.055, 0.095, 0.14))
 			for floor_index in range(int(height / 2.4)):
 				for column in range(3):
