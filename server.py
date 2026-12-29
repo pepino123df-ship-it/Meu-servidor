@@ -16,7 +16,7 @@ from tools.orquestrador import executar_agente as _executar_agente
 from tools.pesquisa import pesquisar_web as _pesquisar_web
 from tools.memoria import salvar_memoria as _salvar_memoria, consultar_memoria as _consultar_memoria
 from tools.unity import gerar_script_unity as _gerar_script_unity, planejar_cena_unity as _planejar_cena_unity
-from tools.gdevelop import planejar_projeto_gdevelop as _planejar_projeto_gdevelop, planejar_eventos_gdevelop as _planejar_eventos_gdevelop
+from tools.gdevelop import gerar_projeto_gdevelop as _gerar_projeto_gdevelop, planejar_projeto_gdevelop as _planejar_projeto_gdevelop, planejar_eventos_gdevelop as _planejar_eventos_gdevelop
 from tools.godot import planejar_projeto_godot as _planejar_projeto_godot, planejar_cena_godot as _planejar_cena_godot
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
@@ -45,6 +45,7 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "criar_mundo": _mundo, "analisar_balanceamento": _balanceamento,
         "pesquisar_web": _pesquisar_web, "gerar_script_unity": _gerar_script_unity,
         "planejar_cena_unity": _planejar_cena_unity,
+        "gerar_projeto_gdevelop": _gerar_projeto_gdevelop,
         "planejar_projeto_gdevelop": _planejar_projeto_gdevelop,
         "planejar_eventos_gdevelop": _planejar_eventos_gdevelop,
         "planejar_projeto_godot": _planejar_projeto_godot,
@@ -81,6 +82,12 @@ def gerar_script_unity(nome_classe: str, descricao: str, incluir_update: bool = 
 def planejar_cena_unity(nome_cena: str, objetivo: str, objetos: list[str]) -> dict:
     """Planeja a hierarquia de uma cena Unity."""
     return _planejar_cena_unity(nome_cena, objetivo, objetos)
+
+
+@mcp.tool()
+def gerar_projeto_gdevelop(nome_jogo: str, descricao: str, orientacao: str = "landscape", largura: int = 1280, altura: int = 720) -> dict:
+    """Gera o JSON nativo de um projeto GDevelop com uma cena inicial vazia."""
+    return _gerar_projeto_gdevelop(nome_jogo, descricao, orientacao, largura, altura)
 
 
 @mcp.tool()
