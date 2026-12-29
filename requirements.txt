@@ -1,3 +1,4 @@
 mcp>=1.0,<2.0
 starlette
 uvicorn
+ddgs>=9,<10
