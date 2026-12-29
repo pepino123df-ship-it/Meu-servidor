@@ -18,6 +18,8 @@ AGENTES = [
     {"id": "pesquisa_engines", "nome": "Pesquisa de engines", "area": "Motores de jogos", "descricao": "Investiga engines, plugins e compatibilidade de plataformas.", "ferramentas": ["consultar_gemini"]},
     {"id": "pesquisa_assets", "nome": "Pesquisa de assets", "area": "Modelos e recursos visuais", "descricao": "Encontra bibliotecas de modelos 2D/3D, texturas e licencas.", "ferramentas": ["consultar_gemini", "pesquisar_assets_polyhaven"]},
     {"id": "nomad_sculpt", "nome": "Especialista Nomad Sculpt", "area": "Escultura e modelagem 3D mobile", "descricao": "Ensina escultura digital, retopologia, UV, pintura, exportacao e preparacao de modelos para Blender e Godot.", "ferramentas": ["consultar_gemini"]},
+    {"id": "geracao_imagens", "nome": "Geracao de imagens", "area": "Arte 2D e conceitos visuais", "descricao": "Gera imagens de personagens, cenarios, objetos e referencias visuais usando Gemini.", "ferramentas": ["gerar_imagem"]},
+    {"id": "modelagem_3d_ia", "nome": "Geracao de modelos 3D", "area": "Modelos 3D para jogos", "descricao": "Gera modelos 3D texturizados e consulta o processamento e os arquivos de saida.", "ferramentas": ["gerar_modelo_3d", "consultar_tarefa_modelo_3d"]},
     {"id": "pesquisa_audio", "nome": "Pesquisa de audio", "area": "Som e musica", "descricao": "Investiga APIs, bibliotecas e formatos de audio para jogos.", "ferramentas": ["consultar_gemini"]},
     {"id": "programacao", "nome": "Programacao", "area": "Codigo e arquitetura", "descricao": "Analisa codigo, propoe implementacoes e explica solucoes.", "ferramentas": ["consultar_gemini"]},
     {"id": "arquitetura", "nome": "Arquitetura de jogos", "area": "Estrutura de projetos", "descricao": "Desenha sistemas, modulos e organizacao de projetos.", "ferramentas": ["consultar_gemini"]},
@@ -94,7 +96,7 @@ def listar_agentes() -> dict:
     return {
         "total": len(AGENTES),
         "agentes": AGENTES,
-        "observacao": "Os 12 agentes originais mantem ferramentas especializadas. Os 18 novos usam o Gemini com instrucoes especificas; pesquisas externas devem ser conferidas em fontes oficiais."
+        "observacao": "Agentes de texto, pesquisa e producao visual usam ferramentas dedicadas; provedores externos podem exigir chaves e creditos."
     }
 
 
