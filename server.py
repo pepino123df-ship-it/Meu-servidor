@@ -16,20 +16,11 @@ from tools.orquestrador import executar_agente as _executar_agente
 from tools.pesquisa import pesquisar_web as _pesquisar_web
 from tools.memoria import salvar_memoria as _salvar_memoria, consultar_memoria as _consultar_memoria
 from tools.unity import gerar_script_unity as _gerar_script_unity, planejar_cena_unity as _planejar_cena_unity
+from tools.gdevelop import planejar_projeto_gdevelop as _planejar_projeto_gdevelop, planejar_eventos_gdevelop as _planejar_eventos_gdevelop
 
-security = TransportSecuritySettings(
-    allowed_hosts=[
-        "meu-servidor-4.onrender.com",
-        "meu-servidor-4.onrender.com:*"
-    ]
-)
+security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
+mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
 
-mcp = FastMCP(
-    "MCP Universal de Jogos",
-    stateless_http=True,
-    json_response=True,
-    transport_security=security
-)
 
 @mcp.tool()
 def listar_agentes() -> dict:
@@ -39,7 +30,7 @@ def listar_agentes() -> dict:
 
 @mcp.tool()
 def coordenar_tarefa(tarefa: str) -> dict:
-    """Encaminha uma tarefa aos agentes especialistas e retorna um plano de execução."""
+    """Encaminha uma tarefa aos agentes especialistas e retorna um plano."""
     return _coordenar_tarefa(tarefa)
 
 
@@ -47,36 +38,33 @@ def coordenar_tarefa(tarefa: str) -> dict:
 def executar_agente(agente_id: str, entrada: dict) -> dict:
     """Executa uma tarefa estruturada usando a ferramenta do agente escolhido."""
     ferramentas = {
-        "criar_personagem": _personagem,
-        "criar_inimigo": _inimigo,
-        "criar_sistema_combate": _combate,
-        "criar_missao": _missao,
-        "criar_evento": _evento,
-        "criar_dialogo": _dialogo,
-        "criar_mundo": _mundo,
-        "analisar_balanceamento": _balanceamento,
-        "pesquisar_web": _pesquisar_web,
-        "gerar_script_unity": _gerar_script_unity,
+        "criar_personagem": _personagem, "criar_inimigo": _inimigo,
+        "criar_sistema_combate": _combate, "criar_missao": _missao,
+        "criar_evento": _evento, "criar_dialogo": _dialogo,
+        "criar_mundo": _mundo, "analisar_balanceamento": _balanceamento,
+        "pesquisar_web": _pesquisar_web, "gerar_script_unity": _gerar_script_unity,
         "planejar_cena_unity": _planejar_cena_unity,
+        "planejar_projeto_gdevelop": _planejar_projeto_gdevelop,
+        "planejar_eventos_gdevelop": _planejar_eventos_gdevelop,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
 
 
 @mcp.tool()
 def pesquisar_web(consulta: str, max_resultados: int = 5) -> dict:
-    """Pesquisa páginas públicas na web e retorna títulos, links e resumos."""
+    """Pesquisa paginas publicas na web."""
     return _pesquisar_web(consulta, max_resultados)
 
 
 @mcp.tool()
 def salvar_memoria(projeto: str, agente: str, conteudo: str) -> dict:
-    """Salva uma informação compartilhada vinculada a um projeto e agente."""
+    """Salva informacao compartilhada vinculada a projeto e agente."""
     return _salvar_memoria(projeto, agente, conteudo)
 
 
 @mcp.tool()
 def consultar_memoria(projeto: str, limite: int = 20) -> dict:
-    """Consulta informações salvas na memória compartilhada de um projeto."""
+    """Consulta informacoes salvas de um projeto."""
     return _consultar_memoria(projeto, limite)
 
 
@@ -88,121 +76,70 @@ def gerar_script_unity(nome_classe: str, descricao: str, incluir_update: bool = 
 
 @mcp.tool()
 def planejar_cena_unity(nome_cena: str, objetivo: str, objetos: list[str]) -> dict:
-    """Planeja a hierarquia de uma cena Unity sem alterar o Editor."""
+    """Planeja a hierarquia de uma cena Unity."""
     return _planejar_cena_unity(nome_cena, objetivo, objetos)
 
 
 @mcp.tool()
-def criar_personagem(
-    nome: str,
-    genero: str,
-    papel: str,
-    personalidade: str = "Não definida",
-    historia: str = "Ainda não definida",
-    habilidades: list[str] | None = None,
-    objetivo: str = "Não definido",
-    defeito: str = "Não definido",
-    relacoes: list[str] | None = None
-) -> dict:
-    """Cria uma ficha detalhada de personagem para qualquer gênero de jogo."""
-    return _personagem(
-        nome, genero, papel, personalidade, historia,
-        habilidades, objetivo, defeito, relacoes
-    )
+def planejar_projeto_gdevelop(nome_jogo: str, genero: str, descricao: str, plataformas: list[str] | None = None) -> dict:
+    """Cria um plano estruturado de projeto para implementar no GDevelop."""
+    return _planejar_projeto_gdevelop(nome_jogo, genero, descricao, plataformas)
 
 
 @mcp.tool()
-def criar_inimigo(
-    nome: str,
-    genero_jogo: str,
-    tipo: str,
-    nivel: int = 1,
-    vida: float = 100,
-    ataque: float = 10,
-    defesa: float = 5,
-    velocidade: float = 5,
-    habilidades: list[str] | None = None,
-    comportamento: str = "Ataca quando percebe o jogador",
-    fraqueza: str = "Não definida",
-    recompensa: str = "Não definida"
-) -> dict:
+def planejar_eventos_gdevelop(cena: str, mecanica: str, condicoes: list[str], acoes: list[str]) -> dict:
+    """Organiza a logica de uma mecanica em condicoes e acoes para GDevelop."""
+    return _planejar_eventos_gdevelop(cena, mecanica, condicoes, acoes)
+
+
+@mcp.tool()
+def criar_personagem(nome: str, genero: str, papel: str, personalidade: str = "Nao definida", historia: str = "Ainda nao definida", habilidades: list[str] | None = None, objetivo: str = "Nao definido", defeito: str = "Nao definido", relacoes: list[str] | None = None) -> dict:
+    """Cria uma ficha detalhada de personagem para qualquer genero de jogo."""
+    return _personagem(nome, genero, papel, personalidade, historia, habilidades, objetivo, defeito, relacoes)
+
+
+@mcp.tool()
+def criar_inimigo(nome: str, genero_jogo: str, tipo: str, nivel: int = 1, vida: float = 100, ataque: float = 10, defesa: float = 5, velocidade: float = 5, habilidades: list[str] | None = None, comportamento: str = "Ataca quando percebe o jogador", fraqueza: str = "Nao definida", recompensa: str = "Nao definida") -> dict:
     """Cria uma ficha completa de inimigo para jogos."""
-    return _inimigo(
-        nome, genero_jogo, tipo, nivel, vida, ataque, defesa,
-        velocidade, habilidades, comportamento, fraqueza, recompensa
-    )
+    return _inimigo(nome, genero_jogo, tipo, nivel, vida, ataque, defesa, velocidade, habilidades, comportamento, fraqueza, recompensa)
 
 
 @mcp.tool()
-def criar_sistema_combate(
-    genero_jogo: str,
-    sistema: str,
-    personagem: str,
-    inimigo: str,
-    habilidades: list[str] | None = None,
-    regra_dano: str = "Dano causado = ataque do atacante menos defesa do alvo, com mínimo de 1.",
-    regra_defesa: str = "A defesa reduz o dano recebido.",
-    condicao_vitoria: str = "Derrotar o inimigo ou cumprir o objetivo da batalha.",
-    condicao_derrota: str = "A vida do personagem chegar a zero ou falhar no objetivo."
-) -> dict:
-    """Configura combate por turnos, em tempo real ou híbrido."""
-    return _combate(
-        genero_jogo, sistema, personagem, inimigo, habilidades,
-        regra_dano, regra_defesa, condicao_vitoria, condicao_derrota
-    )
+def criar_sistema_combate(genero_jogo: str, sistema: str, personagem: str, inimigo: str, habilidades: list[str] | None = None, regra_dano: str = "Dano causado = ataque do atacante menos defesa do alvo, com minimo de 1.", regra_defesa: str = "A defesa reduz o dano recebido.", condicao_vitoria: str = "Derrotar o inimigo ou cumprir o objetivo da batalha.", condicao_derrota: str = "A vida do personagem chegar a zero ou falhar no objetivo.") -> dict:
+    """Configura combate por turnos, em tempo real ou hibrido."""
+    return _combate(genero_jogo, sistema, personagem, inimigo, habilidades, regra_dano, regra_defesa, condicao_vitoria, condicao_derrota)
+
 
 @mcp.tool()
-def criar_missao(
-    titulo: str,
-    objetivo: str,
-    dificuldade: str,
-    recompensa: str,
-    descricao: str = "Não definida",
-    tipo_missao: str = "Principal",
-    local: str = "Não definido",
-    etapas: list[str] | None = None,
-    objetivos_secundarios: list[str] | None = None,
-    escolhas: list[str] | None = None,
-    consequencias: list[str] | None = None,
-    recompensas_especiais: list[str] | None = None,
-    pre_requisitos: list[str] | None = None,
-    nivel_recomendado: int = 1,
-    duracao_estimada: str = "Não definida",
-    npc_relacionado: str = "Não definido"
-) -> dict:
-    """Cria missões detalhadas com etapas, escolhas e consequências."""
-    return _missao(
-        titulo, objetivo, dificuldade, recompensa, descricao, tipo_missao,
-        local, etapas, objetivos_secundarios, escolhas, consequencias,
-        recompensas_especiais, pre_requisitos, nivel_recomendado,
-        duracao_estimada, npc_relacionado
-    )
+def criar_missao(titulo: str, objetivo: str, dificuldade: str, recompensa: str, descricao: str = "Nao definida", tipo_missao: str = "Principal", local: str = "Nao definido", etapas: list[str] | None = None, objetivos_secundarios: list[str] | None = None, escolhas: list[str] | None = None, consequencias: list[str] | None = None, recompensas_especiais: list[str] | None = None, pre_requisitos: list[str] | None = None, nivel_recomendado: int = 1, duracao_estimada: str = "Nao definida", npc_relacionado: str = "Nao definido") -> dict:
+    """Cria missoes detalhadas com etapas, escolhas e consequencias."""
+    return _missao(titulo, objetivo, dificuldade, recompensa, descricao, tipo_missao, local, etapas, objetivos_secundarios, escolhas, consequencias, recompensas_especiais, pre_requisitos, nivel_recomendado, duracao_estimada, npc_relacionado)
+
 
 @mcp.tool()
 def criar_evento(titulo: str, descricao: str, tipo: str, impacto: str) -> dict:
     """Cria acontecimentos e eventos para jogos."""
     return _evento(titulo, descricao, tipo, impacto)
 
+
 @mcp.tool()
 def criar_dialogo(personagem: str, mensagem: str, emocao: str, contexto: str) -> dict:
-    """Cria diálogos de personagens."""
+    """Cria dialogos de personagens."""
     return _dialogo(personagem, mensagem, emocao, contexto)
+
 
 @mcp.tool()
 def criar_mundo(nome: str, genero: str, ambiente: str, descricao: str) -> dict:
-    """Cria mundos e cenários para jogos."""
+    """Cria mundos e cenarios para jogos."""
     return _mundo(nome, genero, ambiente, descricao)
+
 
 @mcp.tool()
 def analisar_balanceamento(atributos: dict[str, float]) -> dict:
-    """Analisa atributos numéricos de elementos de jogos."""
+    """Analisa atributos numericos de elementos de jogos."""
     return _balanceamento(atributos)
+
 
 if __name__ == "__main__":
     app = mcp.streamable_http_app()
-
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", 10000))
-    )
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
