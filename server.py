@@ -4,6 +4,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
 from tools.personagens import criar_personagem as _personagem
+from tools.inimigos import criar_inimigo as _inimigo
 from tools.missoes import criar_missao as _missao
 from tools.eventos import criar_evento as _evento
 from tools.dialogos import criar_dialogo as _dialogo
@@ -40,6 +41,28 @@ def criar_personagem(
     return _personagem(
         nome, genero, papel, personalidade, historia,
         habilidades, objetivo, defeito, relacoes
+    )
+
+
+@mcp.tool()
+def criar_inimigo(
+    nome: str,
+    genero_jogo: str,
+    tipo: str,
+    nivel: int = 1,
+    vida: float = 100,
+    ataque: float = 10,
+    defesa: float = 5,
+    velocidade: float = 5,
+    habilidades: list[str] | None = None,
+    comportamento: str = "Ataca quando percebe o jogador",
+    fraqueza: str = "Não definida",
+    recompensa: str = "Não definida"
+) -> dict:
+    """Cria uma ficha completa de inimigo para jogos."""
+    return _inimigo(
+        nome, genero_jogo, tipo, nivel, vida, ataque, defesa,
+        velocidade, habilidades, comportamento, fraqueza, recompensa
     )
 
 @mcp.tool()
