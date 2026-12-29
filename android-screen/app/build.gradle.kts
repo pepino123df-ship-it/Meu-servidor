@@ -13,4 +13,7 @@ android {
   versionName = "1.0"
  }
 }
-dependencies { implementation("com.squareup.okhttp3:okhttp:4.12.0") }
+dependencies {
+ implementation("com.squareup.okhttp3:okhttp:4.12.0")
+ implementation("androidx.activity:activity-ktx:1.10.0")
+}
