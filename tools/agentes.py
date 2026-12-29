@@ -13,7 +13,7 @@ AGENTES = [
         "nome": "Pesquisa",
         "area": "Referências e investigação",
         "descricao": "Organiza perguntas de pesquisa, referências necessárias e pontos a verificar.",
-        "ferramentas": []
+        "ferramentas": ["pesquisar_web"]
     },
     {
         "id": "personagens",
@@ -87,7 +87,7 @@ def listar_agentes() -> dict:
         "observacao": (
             "Este catálogo define especialidades e ferramentas. A execução autônoma "
             "com raciocínio por IA, pesquisa externa e memória compartilhada exige "
-            "uma camada de orquestração e integrações adicionais."
+            "pesquisa externa e memória compartilhada estão disponíveis por ferramentas próprias; raciocínio autônomo por IA ainda exige integração de modelo."
         )
     }
 
