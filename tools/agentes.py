@@ -10,7 +10,7 @@ AGENTES = [
     {"id": "narrativa", "nome": "Narrativa", "area": "Historia, dialogos e eventos", "descricao": "Desenvolve acontecimentos, dialogos e estrutura narrativa.", "ferramentas": ["criar_evento", "criar_dialogo"]},
     {"id": "mundos", "nome": "Mundos", "area": "Cenarios e ambientacao", "descricao": "Planeja mundos, regioes, ambientes e descricoes.", "ferramentas": ["criar_mundo"]},
     {"id": "unity", "nome": "Unity", "area": "Estruturacao de projetos Unity e scripts C#", "descricao": "Prepara scripts C# iniciais e hierarquias de cenas para implementacao no Unity Editor.", "ferramentas": ["gerar_script_unity", "planejar_cena_unity"]},
-    {"id": "gdevelop", "nome": "Criador Mobile (GDevelop)", "area": "Planejamento de jogos 2D e mobile", "descricao": "Planeja projetos, cenas, objetos e logica de eventos para implementar no GDevelop.", "ferramentas": ["planejar_projeto_gdevelop", "planejar_eventos_gdevelop"]},
+    {"id": "gdevelop", "nome": "Criador Mobile (GDevelop)", "area": "Planejamento de jogos 2D e mobile", "descricao": "Planeja projetos, cenas, objetos e logica de eventos para implementar no GDevelop.", "ferramentas": ["gerar_projeto_gdevelop", "planejar_projeto_gdevelop", "planejar_eventos_gdevelop"]},
     {"id": "godot", "nome": "Criador 3D (Godot)", "area": "Planejamento de jogos 2D e 3D", "descricao": "Planeja projetos Godot, dimensoes, plataformas e arvores de nos de cenas.", "ferramentas": ["planejar_projeto_godot", "planejar_cena_godot"]},
     {"id": "balanceamento", "nome": "Analise e balanceamento", "area": "Consistencia e equilibrio", "descricao": "Analisa atributos numericos e aponta possiveis desequilibrios.", "ferramentas": ["analisar_balanceamento"]}
 ]
