@@ -1,0 +1,19 @@
+A POUSADA MISTERIOSA - PROTOTIPO GODOT 4
+
+Projeto 3D inicial para Godot 4.
+Cena principal: res://scenes/main.tscn
+
+Como abrir:
+1. Baixe a pasta PousadaMisteriosa.
+2. No Godot, importe/abra o arquivo project.godot.
+3. Execute a cena principal.
+
+Controles:
+- PC: W/A/S/D ou setas para andar; mouse para olhar; Esc libera o mouse.
+- Celular: arraste o lado esquerdo da tela para andar e o lado direito para olhar.
+- Botão INTERAGIR: pegar a chave e tentar abrir a saída.
+
+Objetivo:
+Encontre a chave na recepção, vá até a porta no fim do corredor e escolha entre tentar fugir ou aceitar o lugar preparado pela pousada.
+
+Este é um protótipo inicial. Modelos, sons, animações e fases adicionais ainda serão desenvolvidos.
