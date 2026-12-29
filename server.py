@@ -4,6 +4,13 @@ import uvicorn
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
+from tools.personagens import criar_personagem as _personagem
+from tools.missoes import criar_missao as _missao
+from tools.eventos import criar_evento as _evento
+from tools.dialogos import criar_dialogo as _dialogo
+from tools.mundos import criar_mundo as _mundo
+from tools.balanceamento import analisar_balanceamento as _balanceamento
+
 security = TransportSecuritySettings(
     allowed_hosts=[
         "meu-servidor-4.onrender.com",
@@ -12,16 +19,41 @@ security = TransportSecuritySettings(
 )
 
 mcp = FastMCP(
-    "Meu Primeiro MCP",
+    "MCP Universal de Jogos",
     stateless_http=True,
     json_response=True,
     transport_security=security
 )
 
 @mcp.tool()
-def saudacao(nome: str) -> str:
-    """Retorna uma saudação para o usuário."""
-    return f"Olá, {nome}! Meu servidor MCP está funcionando."
+def criar_personagem(nome: str, genero: str, papel: str) -> dict:
+    """Cria personagens para diferentes gêneros de jogos."""
+    return _personagem(nome, genero, papel)
+
+@mcp.tool()
+def criar_missao(titulo: str, objetivo: str, dificuldade: str, recompensa: str) -> dict:
+    """Cria missões e objetivos para jogos."""
+    return _missao(titulo, objetivo, dificuldade, recompensa)
+
+@mcp.tool()
+def criar_evento(titulo: str, descricao: str, tipo: str, impacto: str) -> dict:
+    """Cria acontecimentos e eventos para jogos."""
+    return _evento(titulo, descricao, tipo, impacto)
+
+@mcp.tool()
+def criar_dialogo(personagem: str, mensagem: str, emocao: str, contexto: str) -> dict:
+    """Cria diálogos de personagens."""
+    return _dialogo(personagem, mensagem, emocao, contexto)
+
+@mcp.tool()
+def criar_mundo(nome: str, genero: str, ambiente: str, descricao: str) -> dict:
+    """Cria mundos e cenários para jogos."""
+    return _mundo(nome, genero, ambiente, descricao)
+
+@mcp.tool()
+def analisar_balanceamento(atributos: dict[str, float]) -> dict:
+    """Analisa atributos numéricos de elementos de jogos."""
+    return _balanceamento(atributos)
 
 if __name__ == "__main__":
     app = mcp.streamable_http_app()
