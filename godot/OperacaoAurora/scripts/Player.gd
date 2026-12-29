@@ -11,6 +11,8 @@ var dodge_timer := 0.0
 var emp_cooldown := 0.0
 var health := 100
 var touch_mode := false
+var visual_root: Node3D
+var animation_clock := 0.0
 
 func _ready() -> void:
 	_build_character_visual()
@@ -35,10 +37,13 @@ func _ready() -> void:
 		_build_touch_controls()
 
 func _build_character_visual() -> void:
+	visual_root = Node3D.new()
+	visual_root.name = "RaviVisualAnimado"
+	add_child(visual_root)
 	var modelo := MODELOS_3D.carregar_ravi()
 	if modelo:
 		modelo.name = "Modelo3DRavi"
-		add_child(modelo)
+		visual_root.add_child(modelo)
 		return
 	var suit := _material(Color(0.055, 0.22, 0.31), 0.72)
 	var armor := _material(Color(0.12, 0.62, 0.72), 0.5)
@@ -60,7 +65,7 @@ func _build_character_visual() -> void:
 	glow.light_color = Color(0.1, 0.7, 1.0)
 	glow.light_energy = 0.45
 	glow.omni_range = 2.5
-	add_child(glow)
+	visual_root.add_child(glow)
 
 func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -78,7 +83,7 @@ func _piece(mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> vo
 	part.position = pos
 	part.scale = scale_value
 	part.material_override = mat
-	add_child(part)
+	visual_root.add_child(part)
 
 func _add_input_actions() -> void:
 	_bind_key("move_forward", KEY_W)
@@ -148,6 +153,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if not touch_mode and event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _process(delta: float) -> void:
+	if visual_root == null:
+		return
+	animation_clock += delta
+	var moving := Vector2(velocity.x, velocity.z).length() > 0.7
+	var bob_amount := 0.055 if moving else 0.018
+	visual_root.position.y = sin(animation_clock * (12.0 if moving else 2.0)) * bob_amount
+	var lean := clampf(-velocity.x * 0.018, -0.12, 0.12)
+	visual_root.rotation.z = lerpf(visual_root.rotation.z, lean, minf(delta * 8.0, 1.0))
+	if dodge_timer > 0.0:
+		visual_root.rotation.x = lerpf(visual_root.rotation.x, -0.22, minf(delta * 12.0, 1.0))
+	else:
+		visual_root.rotation.x = lerpf(visual_root.rotation.x, 0.0, minf(delta * 8.0, 1.0))
 
 func _physics_process(delta: float) -> void:
 	if health <= 0:
