@@ -12,6 +12,7 @@ AGENTE_FERRAMENTA = {
     "mundos": "criar_mundo",
     "balanceamento": "analisar_balanceamento",
     "pesquisa": "pesquisar_web",
+    "unity": "planejar_cena_unity",
 }
 
 
