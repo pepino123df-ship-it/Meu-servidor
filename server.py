@@ -1,11 +1,21 @@
+
 import os
 import uvicorn
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
+
+security = TransportSecuritySettings(
+    allowed_hosts=[
+        "meu-servidor-4.onrender.com",
+        "meu-servidor-4.onrender.com:*"
+    ]
+)
 
 mcp = FastMCP(
     "Meu Primeiro MCP",
     stateless_http=True,
-    json_response=True
+    json_response=True,
+    transport_security=security
 )
 
 @mcp.tool()
