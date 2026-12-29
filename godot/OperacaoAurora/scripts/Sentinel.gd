@@ -1,11 +1,17 @@
 extends CharacterBody3D
 
+const PATROL_SPEED := 2.0
+const CHASE_SPEED := 3.4
+const DETECTION_RANGE := 13.0
 var disabled_timer := 0.0
 var patrol_origin := Vector3.ZERO
 var body_material: StandardMaterial3D
+var player: CharacterBody3D
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	patrol_origin = global_position
+	player = get_parent().get_node_or_null("RaviCosta") as CharacterBody3D
 	_build_robot_visual()
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -60,10 +66,39 @@ func disable_temporarily(seconds: float) -> void:
 	body_material.albedo_color = Color(0.12, 0.55, 0.72)
 
 func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
 	if disabled_timer > 0.0:
 		disabled_timer -= delta
+		velocity.x = move_toward(velocity.x, 0.0, delta * 8.0)
+		velocity.z = move_toward(velocity.z, 0.0, delta * 8.0)
 		if disabled_timer <= 0.0:
 			body_material.albedo_color = Color(0.2, 0.25, 0.31)
+		move_and_slide()
 		return
+	if player == null or int(player.get("health")) <= 0:
+		_patrol(delta)
+		move_and_slide()
+		return
+	var offset := player.global_position - global_position
+	offset.y = 0.0
+	if offset.length() <= DETECTION_RANGE:
+		if offset.length() > 1.45:
+			var chase_direction := offset.normalized()
+			velocity.x = chase_direction.x * CHASE_SPEED
+			velocity.z = chase_direction.z * CHASE_SPEED
+			look_at(Vector3(player.global_position.x, global_position.y, player.global_position.z), Vector3.UP)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, delta * 8.0)
+			velocity.z = move_toward(velocity.z, 0.0, delta * 8.0)
+	else:
+		_patrol(delta)
+	move_and_slide()
+
+func _patrol(delta: float) -> void:
 	var target_x := patrol_origin.x + sin(Time.get_ticks_msec() / 1400.0) * 4.0
-	global_position.x = move_toward(global_position.x, target_x, delta * 1.8)
+	var patrol_direction := signf(target_x - global_position.x)
+	velocity.x = patrol_direction * PATROL_SPEED
+	velocity.z = move_toward(velocity.z, 0.0, delta * 5.0)
+	if absf(target_x - global_position.x) > 0.2:
+		rotation.y = 0.0 if patrol_direction > 0.0 else PI
