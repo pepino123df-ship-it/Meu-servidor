@@ -25,9 +25,9 @@ func _build_robot_visual() -> void:
 	_piece(BoxMesh.new(), Vector3(0, 1.78, -0.205), Vector3(0.52, 0.13, 0.07), red_glow)
 	for side in [-1.0, 1.0]:
 		_piece(SphereMesh.new(), Vector3(side * 0.48, 1.45, 0), Vector3(0.34, 0.32, 0.34), armor)
-		_piece(CapsuleMesh.new(), Vector3(side * 0.55, 1.02, 0), Vector3(0.25, 0.7, 0.25), dark)
+		_piece(CapsuleMesh.new(), Vector3(side * 0.55, 1.02, 0), Vector3(0.25, 0.35, 0.25), dark)
 		_piece(BoxMesh.new(), Vector3(side * 0.55, 0.62, -0.04), Vector3(0.28, 0.24, 0.3), armor)
-		_piece(CapsuleMesh.new(), Vector3(side * 0.22, 0.36, 0), Vector3(0.27, 0.68, 0.28), dark)
+		_piece(CapsuleMesh.new(), Vector3(side * 0.22, 0.36, 0), Vector3(0.27, 0.3, 0.28), dark)
 		_piece(BoxMesh.new(), Vector3(side * 0.22, 0.1, -0.1), Vector3(0.34, 0.18, 0.44), armor)
 	_piece(BoxMesh.new(), Vector3(0, 1.08, -0.3), Vector3(0.32, 0.34, 0.1), armor)
 	var core := OmniLight3D.new()
