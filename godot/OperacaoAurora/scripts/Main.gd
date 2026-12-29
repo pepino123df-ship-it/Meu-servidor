@@ -63,14 +63,14 @@ func _make_box(label: String, pos: Vector3, size: Vector3, color: Color) -> void
 func _build_player() -> void:
 	var player := CharacterBody3D.new()
 	player.name = "RaviCosta"
-	player.position = Vector3(0, 1, 8)
+	player.position = Vector3(0, 0, 8)
 	player.set_script(PLAYER_SCRIPT)
 	add_child(player)
 
 func _build_sentinel() -> void:
 	sentinel = CharacterBody3D.new()
 	sentinel.name = "SentinelaNEXUS"
-	sentinel.position = Vector3(0, 1, -9)
+	sentinel.position = Vector3(0, 0, -9)
 	sentinel.set_script(ENEMY_SCRIPT)
 	add_child(sentinel)
 
@@ -95,7 +95,10 @@ func _build_hud() -> void:
 	var help := Label.new()
 	help.position = Vector2(24, 660)
 	help.add_theme_font_size_override("font_size", 15)
-	help.text = "WASD: mover  |  Mouse: olhar  |  ESPACO: esquiva  |  CLIQUE: pulso EMP  |  E: interagir  |  ESC: soltar mouse"
+	if DisplayServer.is_touchscreen_available() or OS.has_feature("mobile"):
+		help.text = "CELULAR: use os botoes na tela para mover, esquivar, EMP e interagir. Arraste o lado direito para olhar."
+	else:
+		help.text = "WASD: mover  |  Mouse: olhar  |  ESPACO: esquiva  |  CLIQUE: EMP  |  E: interagir  |  R: reiniciar"
 	layer.add_child(help)
 
 func _process(delta: float) -> void:
