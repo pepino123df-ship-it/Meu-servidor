@@ -27,6 +27,7 @@ from tools.unity import gerar_script_unity as _gerar_script_unity, planejar_cena
 from tools.gdevelop import gerar_projeto_gdevelop as _gerar_projeto_gdevelop, planejar_projeto_gdevelop as _planejar_projeto_gdevelop, planejar_eventos_gdevelop as _planejar_eventos_gdevelop
 from tools.godot import planejar_projeto_godot as _planejar_projeto_godot, planejar_cena_godot as _planejar_cena_godot
 from tools.gemini import consultar_gemini as _consultar_gemini, status_gemini as _status_gemini, analisar_tela as _analisar_tela, gerar_arquivos_godot as _gerar_arquivos_godot
+from tools.polyhaven import pesquisar_assets_polyhaven as _pesquisar_assets_polyhaven, obter_arquivos_asset_polyhaven as _obter_arquivos_asset_polyhaven
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
@@ -72,8 +73,21 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "planejar_projeto_godot": _planejar_projeto_godot,
         "planejar_cena_godot": _planejar_cena_godot,
         "consultar_gemini": _consultar_gemini,
+        "pesquisar_assets_polyhaven": _pesquisar_assets_polyhaven,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
+
+
+@mcp.tool()
+def pesquisar_assets_polyhaven(consulta: str, tipo: str = "all", limite: int = 10) -> dict:
+    """Pesquisa modelos 3D, texturas e HDRIs na biblioteca pública Poly Haven."""
+    return _pesquisar_assets_polyhaven(consulta, tipo, limite)
+
+
+@mcp.tool()
+def obter_arquivos_asset_polyhaven(asset_id: str) -> dict:
+    """Retorna formatos, resoluções e links de download de um asset Poly Haven."""
+    return _obter_arquivos_asset_polyhaven(asset_id)
 
 
 @mcp.tool()
