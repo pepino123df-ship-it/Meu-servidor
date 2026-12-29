@@ -1,7 +1,6 @@
 extends CharacterBody3D
 
 const SPEED := 6.0
-const JUMP_VELOCITY := 4.5
 const DODGE_SPEED := 13.0
 const MOUSE_SENSITIVITY := 0.0025
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -11,32 +10,64 @@ var emp_cooldown := 0.0
 var health := 100
 
 func _ready() -> void:
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.45
-	capsule.height = 1.8
-	var visual := MeshInstance3D.new()
-	visual.mesh = capsule
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.12, 0.72, 0.88)
-	visual.material_override = mat
-	visual.position.y = 0.9
-	add_child(visual)
+	_build_character_visual()
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
-	shape.radius = 0.45
+	shape.radius = 0.38
 	shape.height = 1.8
 	collision.shape = shape
 	collision.position.y = 0.9
 	add_child(collision)
 	camera_pivot = Node3D.new()
-	camera_pivot.position.y = 1.5
+	camera_pivot.position.y = 1.55
 	add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 1.1, 4.5)
-	camera.rotation_degrees.x = -12
+	camera.position = Vector3(0, 1.0, 4.7)
+	camera.rotation_degrees.x = -13
 	camera.current = true
 	camera_pivot.add_child(camera)
 	_add_input_actions()
+
+func _build_character_visual() -> void:
+	var suit := _material(Color(0.055, 0.22, 0.31), 0.72)
+	var armor := _material(Color(0.12, 0.62, 0.72), 0.5)
+	var dark := _material(Color(0.025, 0.045, 0.065), 0.82)
+	var visor := _material(Color(0.25, 0.9, 1.0), 0.25, true)
+	_piece(CapsuleMesh.new(), Vector3(0, 1.12, 0), Vector3(0.58, 0.82, 0.34), suit)
+	_piece(SphereMesh.new(), Vector3(0, 1.72, 0), Vector3(0.42, 0.42, 0.42), dark)
+	_piece(BoxMesh.new(), Vector3(0, 1.73, -0.205), Vector3(0.3, 0.12, 0.035), visor)
+	_piece(BoxMesh.new(), Vector3(0, 1.12, -0.23), Vector3(0.62, 0.5, 0.12), armor)
+	_piece(BoxMesh.new(), Vector3(0, 1.38, 0.23), Vector3(0.42, 0.5, 0.22), dark)
+	for side in [-1.0, 1.0]:
+		_piece(SphereMesh.new(), Vector3(side * 0.39, 1.42, 0), Vector3(0.27, 0.27, 0.27), armor)
+		_piece(CapsuleMesh.new(), Vector3(side * 0.48, 1.08, 0), Vector3(0.23, 0.55, 0.23), suit)
+		_piece(BoxMesh.new(), Vector3(side * 0.49, 0.78, -0.02), Vector3(0.2, 0.2, 0.25), armor)
+		_piece(CapsuleMesh.new(), Vector3(side * 0.17, 0.43, 0), Vector3(0.24, 0.68, 0.25), dark)
+		_piece(BoxMesh.new(), Vector3(side * 0.17, 0.12, -0.08), Vector3(0.27, 0.2, 0.42), suit)
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(0, 1.35, -0.38)
+	glow.light_color = Color(0.1, 0.7, 1.0)
+	glow.light_energy = 0.45
+	glow.omni_range = 2.5
+	add_child(glow)
+
+func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	if emission:
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = 1.5
+	return mat
+
+func _piece(mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> void:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.position = pos
+	part.scale = scale_value
+	part.material_override = mat
+	add_child(part)
 
 func _add_input_actions() -> void:
 	_bind_key("move_forward", KEY_W)
