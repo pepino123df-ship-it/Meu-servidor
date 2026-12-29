@@ -1,6 +1,6 @@
 # Operação Aurora — jogo base Godot 4
 
-Protótipo jogável 3D de ação em terceira pessoa. Ravi e a Sentinela NEXUS agora usam modelos 3D próprios em GLB, incorporados ao script Modelos3D.gd. São modelos estilizados low-poly com cores por vértice; não são modelos realistas de estúdio e ainda não possuem animações.
+Protótipo jogável 3D de ação em terceira pessoa. Ravi Costa e a Sentinela NEXUS usam modelos 3D procedurais articulados, construídos com malhas 3D e materiais no Godot. Os braços e as pernas recebem animação procedural durante o movimento. Não são modelos GLB externos nem animações esqueléticas.
 
 ## Abrir
 1. Instale Godot 4.x.
@@ -23,11 +23,11 @@ Atravesse o Distrito Aurora, evite a Sentinela NEXUS ou use o pulso EMP para gan
 
 ## Sistemas incluídos
 - Cenário urbano procedural com prédios, janelas luminosas, avenida, postes e barreiras.
-- Ravi com modelo 3D GLB próprio, câmera em terceira pessoa, movimentação, esquiva e integridade.
-- Sentinela NEXUS com modelo 3D GLB próprio.
+- Ravi com modelo 3D procedural articulado, câmera em terceira pessoa, movimentação, esquiva e integridade.
+- Sentinela NEXUS com modelo 3D procedural articulado.
 - Sentinela NEXUS com patrulha, detecção, perseguição e contato que reduz a integridade.
 - Pulso EMP com recarga e desativação temporária da Sentinela.
 - Objetivo de missão, HUD, estado de derrota e reinício.
 
 ## Limitações conhecidas
-Esta é uma primeira base de jogo, não uma versão final. A arte é procedural e estilizada; ainda faltam animações completas, áudio, variedade de inimigos, níveis adicionais, menus, salvamento, modelos de maior detalhe, animações, áudio e testes de exportação para Android. O projeto ainda precisa ser aberto e executado no Godot 4 para validação de runtime.
+Esta é uma primeira base de jogo, não uma versão final. A arte é procedural e estilizada; ainda faltam animações completas, áudio, variedade de inimigos, níveis adicionais, menus, salvamento, modelos externos de maior detalhe, animações esqueléticas, áudio e testes de exportação para Android. O projeto ainda precisa ser aberto e executado no Godot 4 para validação de runtime.
