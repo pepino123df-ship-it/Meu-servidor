@@ -1,0 +1,5 @@
+Modelos 3D usados em Operacao Aurora
+Origem: https://github.com/Vuena/free-low-poly-characters-cc0
+Arquivos: GLB/blocky_07_astronaut.glb e GLB/blocky_08_robot.glb
+Licenca: CC0 1.0 Universal (dedicacao ao dominio publico).
+Os modelos e texturas estao incorporados nos arquivos GLB.

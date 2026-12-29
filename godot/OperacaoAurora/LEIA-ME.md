@@ -31,3 +31,11 @@ Atravesse o Distrito Aurora, evite a Sentinela NEXUS ou use o pulso EMP para gan
 
 ## Limitações conhecidas
 Esta é uma primeira base de jogo, não uma versão final. A arte é procedural e estilizada; ainda faltam animações completas, áudio, variedade de inimigos, níveis adicionais, menus, salvamento, modelos externos de maior detalhe, animações esqueléticas, áudio e testes de exportação para Android. O projeto ainda precisa ser aberto e executado no Godot 4 para validação de runtime.
+
+
+## Modelos 3D externos
+
+- Ravi: `assets/models/Ravi_Astronaut.glb` — personagem astronauta rigado, com animações idle, walk e run.
+- NEXUS: `assets/models/NEXUS_Robot.glb` — robô rigado, com animações idle, walk e run.
+- Os dois arquivos usam a licença CC0 1.0, sem exigência de atribuição. Origem: https://github.com/Vuena/free-low-poly-characters-cc0
+- Os modelos incluem as texturas dentro dos arquivos GLB. O projeto mantém os modelos procedurais antigos apenas como código de referência; os novos GLBs são os visuais carregados pelo jogo.

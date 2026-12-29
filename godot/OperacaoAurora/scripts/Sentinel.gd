@@ -7,6 +7,7 @@ var disabled_timer := 0.0
 var patrol_origin := Vector3.ZERO
 var body_material: StandardMaterial3D
 var visual_root: Node3D
+var model_animation_player: AnimationPlayer
 var player: CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var animation_clock := 0.0
@@ -29,47 +30,18 @@ func _build_robot_visual() -> void:
 	visual_root = Node3D.new()
 	visual_root.name = "NEXUSModelo3D"
 	add_child(visual_root)
-	body_material = _material(Color(0.12, 0.17, 0.22), 0.42)
-	var armor := _material(Color(0.42, 0.12, 0.1), 0.36)
-	var dark := _material(Color(0.025, 0.035, 0.05), 0.72)
-	var red_glow := _material(Color(1.0, 0.035, 0.018), 0.2, true)
-	var steel := _material(Color(0.32, 0.4, 0.46), 0.3)
-	# Chassi central e placas frontais
-	_piece(BoxMesh.new(), Vector3(0, 1.12, 0), Vector3(0.82, 0.86, 0.5), body_material)
-	_piece(BoxMesh.new(), Vector3(0, 1.18, -0.285), Vector3(0.66, 0.58, 0.1), armor)
-	_piece(BoxMesh.new(), Vector3(0, 1.2, -0.35), Vector3(0.34, 0.28, 0.045), dark)
-	_piece(BoxMesh.new(), Vector3(0, 1.2, -0.38), Vector3(0.22, 0.08, 0.035), red_glow)
-	_piece(BoxMesh.new(), Vector3(0, 0.68, 0.12), Vector3(0.58, 0.22, 0.55), dark)
-	# Cabeça blindada, sensores e antena
-	_piece(BoxMesh.new(), Vector3(0, 1.82, -0.015), Vector3(0.62, 0.42, 0.52), dark)
-	_piece(BoxMesh.new(), Vector3(0, 1.82, -0.29), Vector3(0.48, 0.12, 0.06), red_glow)
-	_piece(CylinderMesh.new(), Vector3(0, 2.12, 0.08), Vector3(0.045, 0.22, 0.045), steel)
-	_piece(SphereMesh.new(), Vector3(0, 2.25, 0.08), Vector3(0.09, 0.09, 0.09), red_glow)
-	# Mochila de energia
-	_piece(BoxMesh.new(), Vector3(0, 1.25, 0.34), Vector3(0.56, 0.72, 0.22), dark)
-	_piece(BoxMesh.new(), Vector3(0, 1.28, 0.47), Vector3(0.32, 0.42, 0.08), steel)
-	for side in [-1.0, 1.0]:
-		_piece(SphereMesh.new(), Vector3(side * 0.49, 1.47, 0), Vector3(0.3, 0.31, 0.32), armor)
-		var arm := Node3D.new()
-		arm.position = Vector3(side * 0.57, 1.39, 0)
-		visual_root.add_child(arm)
-		arm_pivots.append(arm)
-		_piece_at(arm, CapsuleMesh.new(), Vector3(0, -0.22, 0), Vector3(0.22, 0.31, 0.22), dark)
-		_piece_at(arm, BoxMesh.new(), Vector3(0, -0.46, -0.035), Vector3(0.32, 0.25, 0.3), armor)
-		_piece_at(arm, CapsuleMesh.new(), Vector3(0, -0.66, -0.04), Vector3(0.17, 0.19, 0.17), steel)
-		var leg := Node3D.new()
-		leg.position = Vector3(side * 0.23, 0.64, 0)
-		visual_root.add_child(leg)
-		leg_pivots.append(leg)
-		_piece_at(leg, CapsuleMesh.new(), Vector3(0, -0.18, 0), Vector3(0.24, 0.28, 0.24), dark)
-		_piece_at(leg, BoxMesh.new(), Vector3(0, -0.39, -0.025), Vector3(0.32, 0.16, 0.32), armor)
-		_piece_at(leg, BoxMesh.new(), Vector3(0, -0.56, -0.11), Vector3(0.36, 0.16, 0.43), dark)
-	var core := OmniLight3D.new()
-	core.position = Vector3(0, 1.15, -0.46)
-	core.light_color = Color(1.0, 0.055, 0.02)
-	core.light_energy = 0.75
-	core.omni_range = 2.8
-	visual_root.add_child(core)
+	var model_scene := load("res://assets/models/NEXUS_Robot.glb") as PackedScene
+	if model_scene == null:
+		push_error("Modelo 3D do NEXUS não foi encontrado.")
+		return
+	var model := model_scene.instantiate() as Node3D
+	model.rotation.y = PI
+	visual_root.add_child(model)
+	var players := model.find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		model_animation_player = players[0] as AnimationPlayer
+		if model_animation_player and model_animation_player.has_animation("idle"):
+			model_animation_player.play("idle")
 
 func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -120,7 +92,15 @@ func _process(delta: float) -> void:
 	if visual_root == null:
 		return
 	animation_clock += delta
-	var moving := Vector2(velocity.x, velocity.z).length() > 0.4
+	var movement_speed := Vector2(velocity.x, velocity.z).length()
+	var moving := movement_speed > 0.4
+	var desired_animation := "idle"
+	if moving:
+		desired_animation = "run" if movement_speed > 2.7 else "walk"
+	if disabled_timer > 0.0:
+		desired_animation = "idle"
+	if model_animation_player and model_animation_player.has_animation(desired_animation) and model_animation_player.current_animation != desired_animation:
+		model_animation_player.play(desired_animation)
 	var stride := sin(animation_clock * (8.0 if moving else 1.6)) * (0.48 if moving else 0.025)
 	for i in range(arm_pivots.size()):
 		arm_pivots[i].rotation.x = stride * (0.8 if i == 0 else -0.8)

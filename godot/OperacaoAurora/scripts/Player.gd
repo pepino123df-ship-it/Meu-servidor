@@ -10,6 +10,7 @@ var emp_cooldown := 0.0
 var health := 100
 var touch_mode := false
 var visual_root: Node3D
+var model_animation_player: AnimationPlayer
 var animation_clock := 0.0
 var arm_pivots: Array[Node3D] = []
 var leg_pivots: Array[Node3D] = []
@@ -43,52 +44,18 @@ func _build_character_visual() -> void:
 	visual_root = Node3D.new()
 	visual_root.name = "RaviModelo3D"
 	add_child(visual_root)
-	var suit := _material(Color(0.035, 0.12, 0.19), 0.58)
-	var armor := _material(Color(0.08, 0.42, 0.55), 0.38)
-	var bright := _material(Color(0.12, 0.78, 0.92), 0.28, true)
-	var dark := _material(Color(0.018, 0.028, 0.045), 0.78)
-	var visor := _material(Color(0.025, 0.42, 0.62), 0.18, true)
-	var cloth := _material(Color(0.12, 0.17, 0.2), 0.9)
-	# Tronco com placas sobrepostas
-	_piece(CapsuleMesh.new(), Vector3(0, 1.13, 0), Vector3(0.43, 0.53, 0.29), suit)
-	_piece(BoxMesh.new(), Vector3(0, 1.2, -0.245), Vector3(0.58, 0.52, 0.12), armor)
-	_piece(BoxMesh.new(), Vector3(0, 1.34, -0.315), Vector3(0.38, 0.16, 0.035), dark)
-	_piece(BoxMesh.new(), Vector3(0, 1.34, -0.34), Vector3(0.22, 0.055, 0.025), bright)
-	_piece(BoxMesh.new(), Vector3(0, 0.79, -0.02), Vector3(0.52, 0.18, 0.34), dark)
-	_piece(BoxMesh.new(), Vector3(0, 0.78, -0.2), Vector3(0.3, 0.1, 0.035), armor)
-	# Mochila de resgate e cilindros laterais
-	_piece(BoxMesh.new(), Vector3(0, 1.23, 0.29), Vector3(0.43, 0.58, 0.2), dark)
-	for side in [-1.0, 1.0]:
-		_piece(CylinderMesh.new(), Vector3(side * 0.25, 1.25, 0.31), Vector3(0.09, 0.36, 0.09), armor)
-		_piece(SphereMesh.new(), Vector3(side * 0.43, 1.43, 0), Vector3(0.3, 0.28, 0.3), armor)
-	# Capacete, gola e visor frontal
-	_piece(CylinderMesh.new(), Vector3(0, 1.56, 0), Vector3(0.25, 0.12, 0.25), dark)
-	_piece(SphereMesh.new(), Vector3(0, 1.78, 0), Vector3(0.34, 0.36, 0.32), dark)
-	_piece(BoxMesh.new(), Vector3(0, 1.79, -0.285), Vector3(0.43, 0.13, 0.045), visor)
-	_piece(BoxMesh.new(), Vector3(0, 1.59, -0.02), Vector3(0.34, 0.1, 0.28), armor)
-	for side in [-1.0, 1.0]:
-		var arm := Node3D.new()
-		arm.position = Vector3(side * 0.48, 1.39, 0)
-		visual_root.add_child(arm)
-		arm_pivots.append(arm)
-		_piece_at(arm, CapsuleMesh.new(), Vector3(0, -0.22, 0), Vector3(0.19, 0.29, 0.19), suit)
-		_piece_at(arm, SphereMesh.new(), Vector3(0, -0.43, -0.015), Vector3(0.21, 0.2, 0.21), armor)
-		_piece_at(arm, CapsuleMesh.new(), Vector3(0, -0.63, -0.025), Vector3(0.15, 0.2, 0.15), dark)
-		_piece_at(arm, BoxMesh.new(), Vector3(0, -0.75, -0.08), Vector3(0.19, 0.13, 0.23), armor)
-		var leg := Node3D.new()
-		leg.position = Vector3(side * 0.18, 0.72, 0)
-		visual_root.add_child(leg)
-		leg_pivots.append(leg)
-		_piece_at(leg, CapsuleMesh.new(), Vector3(0, -0.18, 0), Vector3(0.2, 0.29, 0.2), suit)
-		_piece_at(leg, BoxMesh.new(), Vector3(0, -0.4, -0.015), Vector3(0.23, 0.13, 0.25), armor)
-		_piece_at(leg, CapsuleMesh.new(), Vector3(0, -0.59, -0.035), Vector3(0.17, 0.17, 0.17), dark)
-		_piece_at(leg, BoxMesh.new(), Vector3(0, -0.72, -0.12), Vector3(0.25, 0.14, 0.38), suit)
-	var chest_light := OmniLight3D.new()
-	chest_light.position = Vector3(0, 1.3, -0.42)
-	chest_light.light_color = Color(0.08, 0.72, 1.0)
-	chest_light.light_energy = 0.35
-	chest_light.omni_range = 2.0
-	visual_root.add_child(chest_light)
+	var model_scene := load("res://assets/models/Ravi_Astronaut.glb") as PackedScene
+	if model_scene == null:
+		push_error("Modelo 3D do Ravi não foi encontrado.")
+		return
+	var model := model_scene.instantiate() as Node3D
+	model.rotation.y = PI
+	visual_root.add_child(model)
+	var players := model.find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		model_animation_player = players[0] as AnimationPlayer
+		if model_animation_player and model_animation_player.has_animation("idle"):
+			model_animation_player.play("idle")
 
 func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -190,7 +157,15 @@ func _process(delta: float) -> void:
 	if visual_root == null:
 		return
 	animation_clock += delta
-	var moving := Vector2(velocity.x, velocity.z).length() > 0.7
+	var movement_speed := Vector2(velocity.x, velocity.z).length()
+	var moving := movement_speed > 0.7
+	var desired_animation := "idle"
+	if moving:
+		desired_animation = "run" if movement_speed > 7.0 else "walk"
+	if dodge_timer > 0.0:
+		desired_animation = "run"
+	if model_animation_player and model_animation_player.has_animation(desired_animation) and model_animation_player.current_animation != desired_animation:
+		model_animation_player.play(desired_animation)
 	var stride := sin(animation_clock * (10.5 if moving else 1.8)) * (0.62 if moving else 0.035)
 	for i in range(arm_pivots.size()):
 		arm_pivots[i].rotation.x = stride * (0.85 if i == 0 else -0.85)
