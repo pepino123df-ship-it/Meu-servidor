@@ -28,6 +28,7 @@ from tools.gdevelop import gerar_projeto_gdevelop as _gerar_projeto_gdevelop, pl
 from tools.godot import planejar_projeto_godot as _planejar_projeto_godot, planejar_cena_godot as _planejar_cena_godot
 from tools.gemini import consultar_gemini as _consultar_gemini, status_gemini as _status_gemini, analisar_tela as _analisar_tela, gerar_arquivos_godot as _gerar_arquivos_godot
 from tools.polyhaven import pesquisar_assets_polyhaven as _pesquisar_assets_polyhaven, obter_arquivos_asset_polyhaven as _obter_arquivos_asset_polyhaven
+from tools.geracao_visual import gerar_imagem as _gerar_imagem, gerar_modelo_3d as _gerar_modelo_3d, consultar_tarefa_modelo_3d as _consultar_tarefa_modelo_3d, status_geracao_visual as _status_geracao_visual
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
@@ -203,6 +204,30 @@ def analisar_balanceamento(atributos: dict[str, float]) -> dict:
     return _balanceamento(atributos)
 
 
+
+
+@mcp.tool()
+def status_geracao_visual() -> dict:
+    """Verifica se os provedores de geração de imagens e modelos 3D estão configurados."""
+    return _status_geracao_visual()
+
+
+@mcp.tool()
+def gerar_imagem(prompt: str) -> dict:
+    """Gera uma imagem PNG usando Gemini e retorna os dados em base64."""
+    return _gerar_imagem(prompt)
+
+
+@mcp.tool()
+def gerar_modelo_3d(prompt: str, texturizado: bool = True, formato: str = "glb") -> dict:
+    """Inicia geração assíncrona de um modelo 3D pela Meshy e retorna o ID da tarefa."""
+    return _gerar_modelo_3d(prompt, texturizado, formato)
+
+
+@mcp.tool()
+def consultar_tarefa_modelo_3d(task_id: str) -> dict:
+    """Consulta status, progresso e links de saída de uma tarefa Meshy."""
+    return _consultar_tarefa_modelo_3d(task_id)
 
 
 async def transmitir_tela(websocket):
