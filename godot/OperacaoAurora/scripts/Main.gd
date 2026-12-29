@@ -294,7 +294,7 @@ func _build_side_buildings() -> void:
 		for index in range(5):
 			var z := -29.0 + float(index) * 12.0
 			var height := 10.0 + float((index * 3 + int(side)) % 4) * 2.2
-			var x: float = float(side) * 13.0
+			var x := float(side) * 13.0
 			_make_box("Torre_%d_%d" % [int(side), index], Vector3(x, height * 0.5, z), Vector3(7.0, height, 8.0), Color(0.055, 0.095, 0.14))
 			for floor_index in range(int(height / 2.4)):
 				for column in range(3):
@@ -319,7 +319,7 @@ func _build_street_props() -> void:
 	for side in [-1.0, 1.0]:
 		for index in range(7):
 			var z := -30.0 + float(index) * 8.5
-			var x: float = float(side) * 5.45
+			var x := float(side) * 5.45
 			_make_visual_box("Guia_luminosa_%d_%d" % [int(side), index], Vector3(x, 0.08, z), Vector3(0.09, 0.08, 7.2), cyan)
 			if index % 2 == 0:
 				_make_box("Bloco_entulho_%d_%d" % [int(side), index], Vector3(side * 7.2, 0.38, z + 1.8), Vector3(1.2, 0.75, 1.0), Color(0.16, 0.2, 0.23))
