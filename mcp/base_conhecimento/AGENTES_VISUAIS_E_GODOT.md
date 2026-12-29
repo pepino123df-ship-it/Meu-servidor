@@ -97,3 +97,29 @@ Nao adicionar um arquivo binario ao repositorio antes de verificar os direitos d
 ## Limite de integracao atual
 
 Este documento e a especificacao dos 13 papeis. A ferramenta MCP atualmente exposta permite listar, coordenar e executar os agentes existentes, pesquisar na web e consultar Poly Haven, mas nao expoe uma operacao de cadastro de novos agentes nem uma operacao de upload de arquivos binarios. Portanto, a criacao dos 13 registros executaveis e a coleta automatica de imagens exigem ampliar o servidor MCP com essas operacoes. Nao considerar os papeis como agentes ativos ate que aparecam na listagem do MCP.
+
+
+## Progresso de implementação — 29/12/2026
+
+Foram publicados no repositório os primeiros materiais de conhecimento:
+- `godot/01_fundamentos.md`
+- `godot/02_desenvolvimento_2d_3d.md`
+- `godot/03_avancado_testes.md`
+- `catalogos/fontes_e_licencas.md`
+- `catalogos/assets.csv`
+
+O agente `pesquisa_assets` executou uma primeira pesquisa de fontes e critérios de licença. O agente-chefe também foi consultado e recomendou envolver os especialistas Godot e Interfaces/HUD.
+
+### Estado real das integrações
+- O MCP continua listando 30 agentes. Os 13 papéis deste documento ainda não foram registrados como agentes executáveis.
+- A ferramenta de execução existente não aceita criar registros novos; ela executa agentes já cadastrados.
+- Há pesquisa Poly Haven e consulta web, mas não foi localizada uma ferramenta de busca geral de imagens com retorno de arquivos binários.
+- A integração GitHub disponível permite criar/atualizar arquivos de texto; a ferramenta consultada não oferece upload de imagens binárias.
+- Uma tentativa de gerar o manual completo via Gemini falhou temporariamente com erro 503. Os três guias publicados são uma base inicial, não documentação completa.
+
+### Próximas tarefas técnicas
+1. Implementar no servidor MCP operações administrativas para cadastrar/editar agentes sem apagar os atuais.
+2. Implementar busca de imagens/assets com fonte, licença e metadados estruturados.
+3. Implementar download controlado e upload binário ao GitHub, respeitando licença e limites de tamanho.
+4. Criar validação automática de duplicatas, licenças, links e arquivos.
+5. Só então ativar os 10 agentes visuais e os 3 especialistas Godot e confirmar o total pela ferramenta listar_agentes.
