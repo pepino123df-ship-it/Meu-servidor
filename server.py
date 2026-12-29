@@ -86,9 +86,31 @@ def criar_sistema_combate(
     )
 
 @mcp.tool()
-def criar_missao(titulo: str, objetivo: str, dificuldade: str, recompensa: str) -> dict:
-    """Cria missões e objetivos para jogos."""
-    return _missao(titulo, objetivo, dificuldade, recompensa)
+def criar_missao(
+    titulo: str,
+    objetivo: str,
+    dificuldade: str,
+    recompensa: str,
+    descricao: str = "Não definida",
+    tipo_missao: str = "Principal",
+    local: str = "Não definido",
+    etapas: list[str] | None = None,
+    objetivos_secundarios: list[str] | None = None,
+    escolhas: list[str] | None = None,
+    consequencias: list[str] | None = None,
+    recompensas_especiais: list[str] | None = None,
+    pre_requisitos: list[str] | None = None,
+    nivel_recomendado: int = 1,
+    duracao_estimada: str = "Não definida",
+    npc_relacionado: str = "Não definido"
+) -> dict:
+    """Cria missões detalhadas com etapas, escolhas e consequências."""
+    return _missao(
+        titulo, objetivo, dificuldade, recompensa, descricao, tipo_missao,
+        local, etapas, objetivos_secundarios, escolhas, consequencias,
+        recompensas_especiais, pre_requisitos, nivel_recomendado,
+        duracao_estimada, npc_relacionado
+    )
 
 @mcp.tool()
 def criar_evento(titulo: str, descricao: str, tipo: str, impacto: str) -> dict:
