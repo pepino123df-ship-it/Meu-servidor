@@ -1,7 +1,10 @@
 import os
+import json
+import base64
+import hmac
 import uvicorn
 from pathlib import Path
-from starlette.responses import FileResponse
+from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
@@ -21,7 +24,7 @@ from tools.memoria import salvar_memoria as _salvar_memoria, consultar_memoria a
 from tools.unity import gerar_script_unity as _gerar_script_unity, planejar_cena_unity as _planejar_cena_unity
 from tools.gdevelop import gerar_projeto_gdevelop as _gerar_projeto_gdevelop, planejar_projeto_gdevelop as _planejar_projeto_gdevelop, planejar_eventos_gdevelop as _planejar_eventos_gdevelop
 from tools.godot import planejar_projeto_godot as _planejar_projeto_godot, planejar_cena_godot as _planejar_cena_godot
-from tools.gemini import consultar_gemini as _consultar_gemini, status_gemini as _status_gemini
+from tools.gemini import consultar_gemini as _consultar_gemini, status_gemini as _status_gemini, analisar_tela as _analisar_tela
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
@@ -179,6 +182,52 @@ def analisar_balanceamento(atributos: dict[str, float]) -> dict:
     return _balanceamento(atributos)
 
 
+
+async def analisar_quadros_tela(request):
+    """Recebe até 10 quadros temporários autenticados; não salva imagens."""
+    token = os.getenv("SCREEN_SHARE_TOKEN", "")
+    if not token:
+        return JSONResponse({"sucesso": False, "erro": "Compartilhamento ainda não configurado no servidor."}, status_code=503)
+    auth = request.headers.get("authorization", "")
+    supplied = auth[7:] if auth.lower().startswith("bearer ") else ""
+    if not supplied or not hmac.compare_digest(supplied, token):
+        return JSONResponse({"sucesso": False, "erro": "Não autorizado."}, status_code=401)
+    try:
+        length = int(request.headers.get("content-length", "0"))
+        if length <= 0 or length > 10000000:
+            return JSONResponse({"sucesso": False, "erro": "Tamanho do envio inválido (máximo 10 MB)."}, status_code=413)
+        raw = await request.body()
+        if len(raw) > 10000000:
+            return JSONResponse({"sucesso": False, "erro": "Envio excede 10 MB."}, status_code=413)
+        payload = json.loads(raw)
+        items = payload.get("frames")
+        if not isinstance(items, list) or not 1 <= len(items) <= 10:
+            return JSONResponse({"sucesso": False, "erro": "Envie de 1 a 10 quadros."}, status_code=400)
+        frames = []
+        total = 0
+        for item in items:
+            mime = item.get("mime_type")
+            encoded = item.get("data")
+            if mime not in ("image/jpeg", "image/png") or not isinstance(encoded, str):
+                return JSONResponse({"sucesso": False, "erro": "Formato de quadro inválido."}, status_code=400)
+            data = base64.b64decode(encoded, validate=True)
+            total += len(data)
+            if not data or len(data) > 1500000 or total > 8000000:
+                return JSONResponse({"sucesso": False, "erro": "Quadros excedem o limite permitido."}, status_code=413)
+            if mime == "image/jpeg" and not data.startswith(bytes.fromhex("ffd8ff")):
+                return JSONResponse({"sucesso": False, "erro": "Imagem JPEG inválida."}, status_code=400)
+            if mime == "image/png" and not data.startswith(bytes.fromhex("89504e470d0a1a0a")):
+                return JSONResponse({"sucesso": False, "erro": "Imagem PNG inválida."}, status_code=400)
+            frames.append({"mime_type": mime, "data": data})
+        result = _analisar_tela(frames)
+        return JSONResponse(result, status_code=200 if result.get("sucesso") else 502)
+    except (ValueError, json.JSONDecodeError):
+        return JSONResponse({"sucesso": False, "erro": "JSON ou imagem inválida."}, status_code=400)
+    finally:
+        if "frames" in locals():
+            frames.clear()
+
+
 async def pagina_portal(request):
     arquivo = Path(__file__).parent / "web" / "index.html"
     return FileResponse(arquivo, media_type="text/html")
@@ -193,4 +242,5 @@ if __name__ == "__main__":
     app = mcp.streamable_http_app()
     app.routes.append(Route("/", pagina_portal, methods=["GET"]))
     app.routes.append(Route("/jogar", pagina_jogo, methods=["GET"]))
+    app.routes.append(Route("/screen/analyze", analisar_quadros_tela, methods=["POST"]))
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
