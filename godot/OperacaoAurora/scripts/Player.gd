@@ -127,7 +127,7 @@ func _add_touch_button(root: Control, caption: String, offset: Vector2, action: 
 	button.tree_exiting.connect(func(): Input.action_release(action))
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputScreenDrag and touch_mode:
+	if event is InputEventScreenDrag and touch_mode:
 		if event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
 			rotate_y(-event.relative.x * MOUSE_SENSITIVITY * 1.8)
 			camera_pivot.rotate_x(-event.relative.y * MOUSE_SENSITIVITY * 1.8)
