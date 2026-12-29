@@ -9,6 +9,7 @@ var status_label: Label
 var health_label: Label
 var sentinel: CharacterBody3D
 var contact_cooldown := 0.0
+var mission_failed := false
 
 func _ready() -> void:
 	_build_world()
@@ -99,24 +100,40 @@ func _build_hud() -> void:
 
 func _process(delta: float) -> void:
 	contact_cooldown = maxf(0.0, contact_cooldown - delta)
-	var active_player := get_node_or_null("RaviCosta")
-	if active_player:
-		health_label.text = "INTEGRIDADE: %d%%" % active_player.health
-		if sentinel and active_player.global_position.distance_to(sentinel.global_position) < 1.7 and contact_cooldown <= 0.0:
-			active_player.health = maxi(0, active_player.health - 10)
-			contact_cooldown = 1.0
-			if active_player.health == 0:
-				status_label.text = "RAVI FOI DESABILITADO — REINICIE A MISSÃO."
-	if objective_complete:
-		status_label.text = "REPETIDOR DESATIVADO — ROTA PARA O ABRIGO LIBERADA!"
+	var player_node := get_node_or_null("RaviCosta")
+	if player_node == null:
 		return
-	var player := get_node_or_null("RaviCosta")
-	if player and player.global_position.distance_to(Vector3(0, 0, -25)) < 4.0:
-		status_label.text = "Pressione E para desativar o repetidor."
+	var current_health := int(player_node.get("health"))
+	health_label.text = "INTEGRIDADE: %d%%" % current_health
+	if current_health <= 0:
+		mission_failed = true
+		status_label.text = "RAVI FOI DESABILITADO — PRESSIONE R PARA REINICIAR."
+		return
+	if objective_complete:
+		status_label.text = "OBJETIVO CONCLUIDO — ROTA PARA O ABRIGO LIBERADA!"
+		return
+	if sentinel and player_node.global_position.distance_to(sentinel.global_position) < 1.7 and contact_cooldown <= 0.0:
+		player_node.set("health", maxi(0, current_health - 10))
+		contact_cooldown = 1.0
+		current_health = int(player_node.get("health"))
+		health_label.text = "INTEGRIDADE: %d%%" % current_health
+		if current_health <= 0:
+			mission_failed = true
+			status_label.text = "RAVI FOI DESABILITADO — PRESSIONE R PARA REINICIAR."
+			return
+	var near_repeater := player_node.global_position.distance_to(Vector3(0, 0, -25)) < 4.0
+	if near_repeater:
+		status_label.text = "PRESSIONE E PARA DESATIVAR O REPETIDOR."
 	else:
-		status_label.text = "Objetivo: alcance o repetidor azul. Sentinela NEXUS ativa."
-	if Input.is_action_just_pressed("interact") and player and player.global_position.distance_to(Vector3(0, 0, -25)) < 4.0:
+		status_label.text = "OBJETIVO: ALCANCE O REPETIDOR AZUL. A SENTINELA ESTA ATIVA."
+	if Input.is_action_just_pressed("interact") and near_repeater:
 		objective_complete = true
+		status_label.text = "OBJETIVO CONCLUIDO — ROTA PARA O ABRIGO LIBERADA!"
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_R and mission_failed:
+			get_tree().reload_current_scene()
 
 func _build_city_details() -> void:
 	_make_box("Avenida_central", Vector3(0, 0.015, -5), Vector3(9, 0.04, 58), Color(0.08, 0.12, 0.16))
