@@ -1,6 +1,6 @@
 # Operação Aurora — jogo base Godot 4
 
-Protótipo jogável 3D de ação em terceira pessoa. Os personagens e o repetidor usam malhas 3D geométricas e materiais criados por código. Ainda não foram importados modelos 3D artísticos externos.
+Protótipo jogável 3D de ação em terceira pessoa. Ravi e a Sentinela NEXUS agora usam modelos 3D próprios em GLB, compactados no projeto e carregados pelo script Modelos3D.gd. São modelos estilizados low-poly com cores por vértice; não são modelos realistas de estúdio e ainda não possuem animações.
 
 ## Abrir
 1. Instale Godot 4.x.
@@ -10,6 +10,7 @@ Protótipo jogável 3D de ação em terceira pessoa. Os personagens e o repetido
 ## Controles
 - WASD: movimentar Ravi.
 - Mouse: controlar a câmera no PC.
+- Celular: direcional na tela, botões de esquiva, EMP e interação; arraste o lado direito da tela para olhar.
 - Celular: botões na tela para movimentação, esquiva, EMP e interação; arraste o lado direito da tela para girar a câmera.
 - Espaço: esquiva.
 - Clique esquerdo: pulso EMP; desativa temporariamente a Sentinela quando ela está próxima.
@@ -22,10 +23,11 @@ Atravesse o Distrito Aurora, evite a Sentinela NEXUS ou use o pulso EMP para gan
 
 ## Sistemas incluídos
 - Cenário urbano procedural com prédios, janelas luminosas, avenida, postes e barreiras.
-- Ravi com câmera em terceira pessoa, movimentação, esquiva e integridade.
+- Ravi com modelo 3D GLB próprio, câmera em terceira pessoa, movimentação, esquiva e integridade.
+- Sentinela NEXUS com modelo 3D GLB próprio.
 - Sentinela NEXUS com patrulha, detecção, perseguição e contato que reduz a integridade.
 - Pulso EMP com recarga e desativação temporária da Sentinela.
 - Objetivo de missão, HUD, estado de derrota e reinício.
 
 ## Limitações conhecidas
-Esta é uma primeira base de jogo, não uma versão final. A arte é procedural e estilizada; ainda faltam animações completas, áudio, variedade de inimigos, níveis adicionais, menus, salvamento, modelos 3D artísticos externos e animações; testes de exportação para Android. O projeto ainda precisa ser aberto e executado no Godot 4 para validação de runtime.
+Esta é uma primeira base de jogo, não uma versão final. A arte é procedural e estilizada; ainda faltam animações completas, áudio, variedade de inimigos, níveis adicionais, menus, salvamento, modelos de maior detalhe, animações, áudio e testes de exportação para Android. O projeto ainda precisa ser aberto e executado no Godot 4 para validação de runtime.
