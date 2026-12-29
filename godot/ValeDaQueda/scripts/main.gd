@@ -11,6 +11,10 @@ var symbols := 0
 var door_open := false
 var nearby_symbols: Array[Node3D] = []
 var move_touch := Vector2.ZERO
+var touch_left := false
+var touch_right := false
+var touch_up := false
+var touch_down := false
 var look_touch := -1
 var last_look := Vector2.ZERO
 var hud_label: Label
@@ -41,7 +45,13 @@ func _build_world() -> void:
 		if p.distance_to(Vector3(0,0,0)) > 7.0:
 			_add_tree(p)
 	# Torre e entrada
-	_add_cylinder("Tower", Vector3(0, 3.0, -15.0), 3.2, 7.0, Color(0.34, 0.35, 0.34), true)
+	# Torre em segmentos, deixando a entrada central livre.
+	_add_box("TowerLeftWall", Vector3(-2.25, 3.0, -15.0), Vector3(1.9, 7.0, 6.4), Color(0.34, 0.35, 0.34), true)
+	_add_box("TowerRightWall", Vector3(2.25, 3.0, -15.0), Vector3(1.9, 7.0, 6.4), Color(0.34, 0.35, 0.34), true)
+	_add_box("TowerBackWall", Vector3(0, 3.0, -18.1), Vector3(6.4, 7.0, 0.4), Color(0.34, 0.35, 0.34), true)
+	_add_box("TowerFrontLeft", Vector3(-2.25, 3.0, -11.8), Vector3(1.9, 7.0, 0.4), Color(0.34, 0.35, 0.34), true)
+	_add_box("TowerFrontRight", Vector3(2.25, 3.0, -11.8), Vector3(1.9, 7.0, 0.4), Color(0.34, 0.35, 0.34), true)
+	_add_box("TowerRoof", Vector3(0, 6.4, -15.0), Vector3(6.4, 0.4, 6.4), Color(0.34, 0.35, 0.34), true)
 	_add_box("TowerDoorFrame", Vector3(0, 1.4, -11.7), Vector3(2.8, 2.8, 0.5), Color(0.20,0.19,0.16), false)
 	var door := _add_box("AncientDoor", Vector3(0, 1.35, -11.35), Vector3(1.8, 2.5, 0.35), Color(0.12,0.20,0.24), true)
 	door.name = "AncientDoor"
@@ -118,12 +128,15 @@ func _build_hud() -> void:
 	controls.add_child(action_button)
 
 func _set_touch_direction(direction: String, pressed: bool) -> void:
-	var amount := 1.0 if pressed else 0.0
 	match direction:
-		"left": move_touch.x = -amount if pressed else 0.0
-		"right": move_touch.x = amount if pressed else 0.0
-		"up": move_touch.y = -amount if pressed else 0.0
-		"down": move_touch.y = amount if pressed else 0.0
+		"left": touch_left = pressed
+		"right": touch_right = pressed
+		"up": touch_up = pressed
+		"down": touch_down = pressed
+	move_touch = Vector2(
+		float(touch_right) - float(touch_left),
+		float(touch_down) - float(touch_up)
+	).normalized()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
