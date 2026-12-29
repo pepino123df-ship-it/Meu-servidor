@@ -13,6 +13,8 @@ from tools.mundos import criar_mundo as _mundo
 from tools.balanceamento import analisar_balanceamento as _balanceamento
 from tools.agentes import listar_agentes as _listar_agentes, coordenar_tarefa as _coordenar_tarefa
 from tools.orquestrador import executar_agente as _executar_agente
+from tools.pesquisa import pesquisar_web as _pesquisar_web
+from tools.memoria import salvar_memoria as _salvar_memoria, consultar_memoria as _consultar_memoria
 
 security = TransportSecuritySettings(
     allowed_hosts=[
@@ -52,6 +54,7 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "criar_dialogo": _dialogo,
         "criar_mundo": _mundo,
         "analisar_balanceamento": _balanceamento,
+        "pesquisar_web": _pesquisar_web,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
 
