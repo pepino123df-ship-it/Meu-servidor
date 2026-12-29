@@ -5,6 +5,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from tools.personagens import criar_personagem as _personagem
 from tools.inimigos import criar_inimigo as _inimigo
+from tools.combate import criar_sistema_combate as _combate
 from tools.missoes import criar_missao as _missao
 from tools.eventos import criar_evento as _evento
 from tools.dialogos import criar_dialogo as _dialogo
@@ -63,6 +64,25 @@ def criar_inimigo(
     return _inimigo(
         nome, genero_jogo, tipo, nivel, vida, ataque, defesa,
         velocidade, habilidades, comportamento, fraqueza, recompensa
+    )
+
+
+@mcp.tool()
+def criar_sistema_combate(
+    genero_jogo: str,
+    sistema: str,
+    personagem: str,
+    inimigo: str,
+    habilidades: list[str] | None = None,
+    regra_dano: str = "Dano causado = ataque do atacante menos defesa do alvo, com mínimo de 1.",
+    regra_defesa: str = "A defesa reduz o dano recebido.",
+    condicao_vitoria: str = "Derrotar o inimigo ou cumprir o objetivo da batalha.",
+    condicao_derrota: str = "A vida do personagem chegar a zero ou falhar no objetivo."
+) -> dict:
+    """Configura combate por turnos, em tempo real ou híbrido."""
+    return _combate(
+        genero_jogo, sistema, personagem, inimigo, habilidades,
+        regra_dano, regra_defesa, condicao_vitoria, condicao_derrota
     )
 
 @mcp.tool()
