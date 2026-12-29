@@ -27,8 +27,11 @@ func _ready() -> void:
 	camera_pivot.position.y = 1.55
 	add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 1.0, 4.7)
-	camera.rotation_degrees.x = -13
+	camera.position = Vector3(0, 1.35, 6.2)
+	camera.rotation_degrees.x = -11
+	camera.fov = 74
+	camera.near = 0.08
+	camera.far = 180.0
 	camera.current = true
 	camera_pivot.add_child(camera)
 	_add_input_actions()
