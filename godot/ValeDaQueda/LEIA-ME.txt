@@ -1,0 +1,13 @@
+VALE DA QUEDA - PROTÓTIPO GODOT 4.3
+
+COMO EXECUTAR:
+1. Abra o Godot 4.3 (ou superior) com o Renderer GL Compatibility.
+2. Importe este projeto selecionando o arquivo 'project.godot'.
+3. Pressione F5 para rodar.
+
+CONTROLES:
+- PC: WASD para mover, Mouse para girar a camera, Espaço ou botão AÇÃO para interagir.
+- Android / Touch: Use o joystick virtual no canto inferior esquerdo para andar, arraste no lado direito da tela para rotacionar a camera e toque no botão 'ACAO' para coletar os simbolos e ativar a alavanca quando estiver proximo.
+
+OBJETIVO:
+Explore o vale andando em direção à torre (eixo +Z). Colete os 3 símbolos amarelos brilhantes espalhados pelo cenário. Após coletar todos, aproxime-se da alavanca e pressione AÇÃO para abrir a porta da torre misteriosa.
