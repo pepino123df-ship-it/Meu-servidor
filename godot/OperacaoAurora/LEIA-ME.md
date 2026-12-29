@@ -23,19 +23,11 @@ Atravesse o Distrito Aurora, evite a Sentinela NEXUS ou use o pulso EMP para gan
 
 ## Sistemas incluídos
 - Cenário urbano procedural com prédios, janelas luminosas, avenida, postes e barreiras.
-- Ravi com modelo 3D procedural articulado, câmera em terceira pessoa, movimentação, esquiva e integridade.
-- Sentinela NEXUS com modelo 3D procedural articulado.
+- Ravi com modelo 3D procedural estilizado, câmera em terceira pessoa, movimentação, esquiva e integridade.
+- Sentinela NEXUS com modelo 3D procedural metálico, núcleo luminoso e membros articulados.
 - Sentinela NEXUS com patrulha, detecção, perseguição e contato que reduz a integridade.
 - Pulso EMP com recarga e desativação temporária da Sentinela.
 - Objetivo de missão, HUD, estado de derrota e reinício.
 
 ## Limitações conhecidas
-Esta é uma primeira base de jogo, não uma versão final. A arte é procedural e estilizada; ainda faltam animações completas, áudio, variedade de inimigos, níveis adicionais, menus, salvamento, modelos externos de maior detalhe, animações esqueléticas, áudio e testes de exportação para Android. O projeto ainda precisa ser aberto e executado no Godot 4 para validação de runtime.
-
-
-## Modelos 3D externos
-
-- Ravi: `assets/models/Ravi_Astronaut.glb` — personagem astronauta rigado, com animações idle, walk e run.
-- NEXUS: `assets/models/NEXUS_Robot.glb` — robô rigado, com animações idle, walk e run.
-- Os dois arquivos usam a licença CC0 1.0, sem exigência de atribuição. Origem: https://github.com/Vuena/free-low-poly-characters-cc0
-- Os modelos incluem as texturas dentro dos arquivos GLB. O projeto mantém os modelos procedurais antigos apenas como código de referência; os novos GLBs são os visuais carregados pelo jogo.
+Esta é uma primeira base de jogo, não uma versão final. Os personagens são construídos com malhas e materiais do próprio Godot e recebem movimento procedural dos membros; não dependem de arquivos GLB externos. Ainda faltam animações esqueléticas, áudio, variedade de inimigos, níveis adicionais, menus, salvamento e testes de exportação para Android. O projeto precisa ser aberto e executado no Godot 4 para validação de runtime.
