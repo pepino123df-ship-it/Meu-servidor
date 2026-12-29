@@ -46,7 +46,8 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "pesquisar_web": _pesquisar_web, "gerar_script_unity": _gerar_script_unity,
         "planejar_cena_unity": _planejar_cena_unity,
         "planejar_projeto_gdevelop": _planejar_projeto_gdevelop,
-        "planejar_eventos_gdevelop": _planejar_eventos_gdevelop,\n        "planejar_projeto_godot": _planejar_projeto_godot,\n        "planejar_cena_godot": _planejar_cena_godot,
+        "planejar_eventos_gdevelop": _planejar_eventos_gdevelop,
+        "planejar_projeto_godot": _planejar_projeto_godot,\n        "planejar_cena_godot": _planejar_cena_godot,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
 
