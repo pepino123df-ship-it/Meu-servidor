@@ -12,6 +12,7 @@ from tools.dialogos import criar_dialogo as _dialogo
 from tools.mundos import criar_mundo as _mundo
 from tools.balanceamento import analisar_balanceamento as _balanceamento
 from tools.agentes import listar_agentes as _listar_agentes, coordenar_tarefa as _coordenar_tarefa
+from tools.orquestrador import executar_agente as _executar_agente
 
 security = TransportSecuritySettings(
     allowed_hosts=[
@@ -37,6 +38,22 @@ def listar_agentes() -> dict:
 def coordenar_tarefa(tarefa: str) -> dict:
     """Encaminha uma tarefa aos agentes especialistas e retorna um plano de execução."""
     return _coordenar_tarefa(tarefa)
+
+
+@mcp.tool()
+def executar_agente(agente_id: str, entrada: dict) -> dict:
+    """Executa uma tarefa estruturada usando a ferramenta do agente escolhido."""
+    ferramentas = {
+        "criar_personagem": _personagem,
+        "criar_inimigo": _inimigo,
+        "criar_sistema_combate": _combate,
+        "criar_missao": _missao,
+        "criar_evento": _evento,
+        "criar_dialogo": _dialogo,
+        "criar_mundo": _mundo,
+        "analisar_balanceamento": _balanceamento,
+    }
+    return _executar_agente(agente_id, entrada, ferramentas)
 
 
 @mcp.tool()
