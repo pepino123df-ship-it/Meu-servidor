@@ -13,6 +13,7 @@ AGENTE_FERRAMENTA = {
     "pesquisa": "pesquisar_web",
     "unity": "planejar_cena_unity",
     "gdevelop": "planejar_projeto_gdevelop",
+    "godot": "planejar_projeto_godot",
 }
 
 
