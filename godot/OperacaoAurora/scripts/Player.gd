@@ -30,7 +30,7 @@ func _ready() -> void:
 	camera.current = true
 	camera_pivot.add_child(camera)
 	_add_input_actions()
-	touch_mode = DisplayServer.is_touchscreen_available()
+	touch_mode = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	if touch_mode:
 		_build_touch_controls()
 
