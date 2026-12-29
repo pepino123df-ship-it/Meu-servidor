@@ -1,4 +1,3 @@
-
 import os
 import uvicorn
 from mcp.server.fastmcp import FastMCP
@@ -26,9 +25,22 @@ mcp = FastMCP(
 )
 
 @mcp.tool()
-def criar_personagem(nome: str, genero: str, papel: str) -> dict:
-    """Cria personagens para diferentes gêneros de jogos."""
-    return _personagem(nome, genero, papel)
+def criar_personagem(
+    nome: str,
+    genero: str,
+    papel: str,
+    personalidade: str = "Não definida",
+    historia: str = "Ainda não definida",
+    habilidades: list[str] | None = None,
+    objetivo: str = "Não definido",
+    defeito: str = "Não definido",
+    relacoes: list[str] | None = None
+) -> dict:
+    """Cria uma ficha detalhada de personagem para qualquer gênero de jogo."""
+    return _personagem(
+        nome, genero, papel, personalidade, historia,
+        habilidades, objetivo, defeito, relacoes
+    )
 
 @mcp.tool()
 def criar_missao(titulo: str, objetivo: str, dificuldade: str, recompensa: str) -> dict:
