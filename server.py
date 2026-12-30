@@ -33,6 +33,7 @@ from tools.imagens_referencia import pesquisar_imagens_referencia as _pesquisar_
 from tools.avaliacao_jogos import submeter_jogo_ao_conselho as _submeter_jogo_ao_conselho
 from tools.provedores_ia import status_provedores_ia as _status_provedores_ia
 from tools.arquivos_jogo import enviar_pasta_para_jogo as _enviar_pasta_para_jogo, baixar_pasta_do_jogo as _baixar_pasta_do_jogo
+from tools.builds import iniciar_build as _iniciar_build, listar_builds as _listar_builds, consultar_build as _consultar_build, listar_artifacts_build as _listar_artifacts_build, baixar_artifact_build as _baixar_artifact_build, cancelar_build as _cancelar_build
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
@@ -266,6 +267,42 @@ def gerar_modelo_3d(prompt: str, texturizado: bool = True, formato: str = "glb")
 def consultar_tarefa_modelo_3d(task_id: str) -> dict:
     """Consulta status, progresso e links de saída de uma tarefa Meshy."""
     return _consultar_tarefa_modelo_3d(task_id)
+
+
+@mcp.tool()
+def iniciar_build(repositorio: str, workflow_file: str = ".github/workflows/build-operacao-aurora.yml", branch: str = "main") -> dict:
+    """Inicia uma compilação pelo GitHub Actions."""
+    return _iniciar_build(repositorio, workflow_file, branch)
+
+
+@mcp.tool()
+def listar_builds(repositorio: str, workflow_file: str = ".github/workflows/build-operacao-aurora.yml", branch: str = "", limite: int = 10) -> dict:
+    """Lista compilações recentes e seus estados."""
+    return _listar_builds(repositorio, workflow_file, branch, limite)
+
+
+@mcp.tool()
+def consultar_build(repositorio: str, run_id: int) -> dict:
+    """Consulta andamento, resultado e etapas de uma compilação."""
+    return _consultar_build(repositorio, run_id)
+
+
+@mcp.tool()
+def listar_artifacts_build(repositorio: str, run_id: int) -> dict:
+    """Lista os arquivos gerados por uma compilação."""
+    return _listar_artifacts_build(repositorio, run_id)
+
+
+@mcp.tool()
+def baixar_artifact_build(repositorio: str, artifact_id: int) -> dict:
+    """Baixa um artefato de compilação em ZIP base64."""
+    return _baixar_artifact_build(repositorio, artifact_id)
+
+
+@mcp.tool()
+def cancelar_build(repositorio: str, run_id: int) -> dict:
+    """Solicita o cancelamento de uma compilação em andamento."""
+    return _cancelar_build(repositorio, run_id)
 
 
 async def transmitir_tela(websocket):
