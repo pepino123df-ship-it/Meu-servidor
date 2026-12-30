@@ -24,9 +24,10 @@ Atravesse o Distrito Aurora, evite a Sentinela NEXUS ou use o pulso EMP para gan
 - Personagens 3D procedurais com silhuetas adultas e mecânicas, materiais metálicos e detalhes de equipamento.
 - Animação procedural de braços, pernas e corpo durante o movimento.
 - NEXUS com patrulha, detecção, perseguição e efeito visual de EMP.
+- Telas de missão concluída e falha, com opção de reiniciar ou sair.
 - Cenário urbano sci-fi com prédios, janelas luminosas, avenida, postes e barreiras.
 - Iluminação, atmosfera e interface tática redesenhadas.
 - Controles para PC e celular, HUD de missão, integridade, derrota e reinício.
 
 ## Estado e limitações
-Esta é uma versão de desenvolvimento. Os personagens são construídos por código com malhas primitivas refinadas; não são modelos humanos hiper-realistas nem possuem animação esquelética capturada. O projeto ainda precisa de validação dentro do Godot 4, além de áudio, menus, salvamento, fases adicionais e testes de exportação para Android. Não foi possível executar o Godot neste ambiente, portanto não há confirmação de teste de runtime.
+Esta é uma versão de desenvolvimento. Os personagens são construídos por código com malhas primitivas refinadas; não são modelos humanos hiper-realistas nem possuem animação esquelética capturada. O projeto ainda precisa de validação dentro do Godot 4, além de áudio, menus, salvamento, fases adicionais e testes de exportação para Android. Foi adicionado um workflow do GitHub Actions para importar o projeto e executar a cena em modo headless a cada alteração. A validação ainda precisa concluir com sucesso no GitHub; não foi possível executar o Godot localmente neste ambiente.
