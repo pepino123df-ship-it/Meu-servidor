@@ -1,18 +1,20 @@
 extends CharacterBody3D
 
-const PATROL_SPEED := 2.0
-const CHASE_SPEED := 3.4
-const DETECTION_RANGE := 13.0
+const PATROL_SPEED := 1.8
+const CHASE_SPEED := 3.1
+const DETECTION_RANGE := 15.0
 var disabled_timer := 0.0
 var patrol_origin := Vector3.ZERO
-var body_material: StandardMaterial3D
 var visual_root: Node3D
-var model_animation_player: AnimationPlayer
 var player: CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var animation_clock := 0.0
 var arm_pivots: Array[Node3D] = []
 var leg_pivots: Array[Node3D] = []
+var armor_material: StandardMaterial3D
+var dark_material: StandardMaterial3D
+var optic_material: StandardMaterial3D
+var core_material: StandardMaterial3D
 
 func _ready() -> void:
 	patrol_origin = global_position
@@ -21,118 +23,113 @@ func _ready() -> void:
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.48
-	shape.height = 1.9
+	shape.height = 2.05
 	collision.shape = shape
-	collision.position.y = 0.95
+	collision.position.y = 1.02
 	add_child(collision)
+
+func _mat(color: Color, metallic: float, roughness: float, emission := Color.BLACK) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = metallic
+	material.roughness = roughness
+	if emission != Color.BLACK:
+		material.emission_enabled = true
+		material.emission = emission
+		material.emission_energy_multiplier = 2.0
+	return material
+
+func _mesh(parent: Node3D, mesh: Mesh, position: Vector3, scale_value: Vector3, material: Material, part_name: String) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = part_name
+	instance.mesh = mesh
+	instance.position = position
+	instance.scale = scale_value
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	parent.add_child(instance)
+
+func _box(parent: Node3D, position: Vector3, size: Vector3, material: Material, part_name: String) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	_mesh(parent, mesh, position, Vector3.ONE, material, part_name)
+
+func _sphere(parent: Node3D, position: Vector3, scale_value: Vector3, material: Material, part_name: String) -> void:
+	var mesh := SphereMesh.new()
+	_mesh(parent, mesh, position, scale_value, material, part_name)
+
+func _capsule(parent: Node3D, position: Vector3, radius: float, height: float, material: Material, part_name: String) -> void:
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	_mesh(parent, mesh, position, Vector3.ONE, material, part_name)
 
 func _build_robot_visual() -> void:
 	visual_root = Node3D.new()
-	visual_root.name = "NEXUSModelo3D"
+	visual_root.name = "NEXUS_Mecha"
 	add_child(visual_root)
+	armor_material = _mat(Color(0.28, 0.34, 0.39), 0.82, 0.26)
+	dark_material = _mat(Color(0.035, 0.055, 0.07), 0.68, 0.32)
+	optic_material = _mat(Color(0.03, 0.45, 0.62), 0.5, 0.18, Color(0.015, 0.42, 0.8))
+	core_material = _mat(Color(0.12, 0.72, 0.88), 0.45, 0.2, Color(0.03, 0.65, 1.0))
 
-	var model_scene := load("res://assets/models/NEXUS_Robot.glb") as PackedScene
-	if model_scene == null:
-		push_error("Nao foi possivel carregar NEXUS_Robot.glb")
-		return
-
-	var model := model_scene.instantiate() as Node3D
-	if model == null:
-		push_error("O modelo NEXUS nao possui uma raiz Node3D")
-		return
-
-	model.name = "NEXUSRobot"
-	model.scale = Vector3.ONE
-	visual_root.add_child(model)
-	_refine_robot_materials(model)
-	model_animation_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-
-func _refine_robot_materials(root: Node) -> void:
-	for node in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := node as MeshInstance3D
-		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		if mesh_instance.mesh == null:
-			continue
-		for surface_index in range(mesh_instance.mesh.get_surface_count()):
-			var source_material := mesh_instance.get_active_material(surface_index)
-			if source_material is StandardMaterial3D:
-				var refined := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
-				refined.metallic = maxf(refined.metallic, 0.58)
-				refined.roughness = clampf(refined.roughness, 0.22, 0.48)
-				refined.clearcoat_enabled = true
-				refined.clearcoat = 0.28
-				refined.clearcoat_roughness = 0.22
-				mesh_instance.set_surface_override_material(surface_index, refined)
-
-func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = roughness
-	if emission:
-		mat.emission_enabled = true
-		mat.emission = color
-		mat.emission_energy_multiplier = 2.0
-	return mat
-
-func _piece(mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> void:
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.position = pos
-	part.scale = scale_value
-	part.material_override = mat
-	visual_root.add_child(part)
-
-func _piece_at(parent: Node3D, mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> void:
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.position = pos
-	part.scale = scale_value
-	part.material_override = mat
-	parent.add_child(part)
+	# Unidade robótica pesada: ombros largos, placas sobrepostas e núcleo de energia.
+	_box(visual_root, Vector3(0, 1.24, 0), Vector3(0.82, 0.82, 0.48), armor_material, "Torso_blindado")
+	_box(visual_root, Vector3(0, 1.28, 0.255), Vector3(0.58, 0.48, 0.08), dark_material, "Painel_frontal")
+	_sphere(visual_root, Vector3(0, 1.3, 0.315), Vector3(0.17, 0.17, 0.07), core_material, "Nucleo_central")
+	_box(visual_root, Vector3(0, 1.79, 0), Vector3(0.52, 0.38, 0.42), dark_material, "Cabeca_sensor")
+	_box(visual_root, Vector3(0, 1.8, 0.225), Vector3(0.4, 0.12, 0.055), armor_material, "Moldura_sensor")
+	_box(visual_root, Vector3(0, 1.8, 0.265), Vector3(0.31, 0.055, 0.045), optic_material, "Faixa_optica")
+	_box(visual_root, Vector3(0, 0.78, 0), Vector3(0.55, 0.2, 0.38), dark_material, "Quadril_mecanico")
+	_box(visual_root, Vector3(0, 1.72, -0.29), Vector3(0.48, 0.42, 0.2), dark_material, "Modulo_sensor_traseiro")
+	for side in [-1.0, 1.0]:
+		var shoulder := Node3D.new()
+		shoulder.position = Vector3(side * 0.48, 1.54, 0)
+		visual_root.add_child(shoulder)
+		arm_pivots.append(shoulder)
+		_box(shoulder, Vector3(0, 0, 0), Vector3(0.36, 0.34, 0.42), armor_material, "Ombro_exoesqueleto")
+		_capsule(shoulder, Vector3(0, -0.28, 0), 0.13, 0.5, dark_material, "Junta_braco")
+		_box(shoulder, Vector3(0, -0.52, 0.015), Vector3(0.28, 0.36, 0.34), armor_material, "Antebraco_placado")
+		_box(shoulder, Vector3(0, -0.72, 0.05), Vector3(0.3, 0.16, 0.3), dark_material, "Mao_mecanica")
+		_box(shoulder, Vector3(0, -0.52, 0.195), Vector3(0.17, 0.045, 0.035), optic_material, "Indicador_braco")
+		var hip := Node3D.new()
+		hip.position = Vector3(side * 0.2, 0.72, 0)
+		visual_root.add_child(hip)
+		leg_pivots.append(hip)
+		_box(hip, Vector3(0, -0.18, 0), Vector3(0.3, 0.42, 0.34), armor_material, "Coxa_mecanica")
+		_sphere(hip, Vector3(0, -0.42, 0), Vector3(0.16, 0.15, 0.16), dark_material, "Junta_joelho")
+		_box(hip, Vector3(0, -0.65, 0), Vector3(0.26, 0.42, 0.3), armor_material, "Canela_blindada")
+		_box(hip, Vector3(0, -0.89, 0.09), Vector3(0.34, 0.18, 0.46), dark_material, "Pe_magnetico")
+		_box(hip, Vector3(0, -0.83, 0.31), Vector3(0.23, 0.06, 0.035), optic_material, "Luz_bota")
+	for i in range(3):
+		_box(visual_root, Vector3(-0.18 + float(i) * 0.18, 1.57, -0.255), Vector3(0.08, 0.46, 0.08), dark_material, "Dissipador_%d" % i)
+	_box(visual_root, Vector3(0, 0.94, 0.28), Vector3(0.48, 0.08, 0.04), optic_material, "Barra_identificacao")
 
 func _set_visual_emp(active: bool) -> void:
-	if visual_root:
-		var overlay: StandardMaterial3D = null
-		if active:
-			overlay = StandardMaterial3D.new()
-			overlay.albedo_color = Color(0.12, 0.65, 0.9, 0.72)
-			overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		for node in visual_root.find_children("*", "GeometryInstance3D", true, false):
-			var geometry := node as GeometryInstance3D
-			geometry.material_overlay = overlay
-	elif body_material:
-		body_material.albedo_color = Color(0.12, 0.25, 0.31) if active else Color(0.2, 0.25, 0.31)
+	if not visual_root:
+		return
+	var tint := Color(0.18, 0.62, 0.82) if active else Color.WHITE
+	visual_root.modulate = tint
 
 func disable_temporarily(seconds: float) -> void:
 	disabled_timer = seconds
 	_set_visual_emp(true)
 
-
 func _process(delta: float) -> void:
-	if visual_root == null:
-		return
 	animation_clock += delta
-	var movement_speed := Vector2(velocity.x, velocity.z).length()
-	var moving := movement_speed > 0.4
-	var desired_animation := "idle"
-	if moving:
-		desired_animation = "run" if movement_speed > 2.7 else "walk"
-	if disabled_timer > 0.0:
-		desired_animation = "idle"
-	if model_animation_player and model_animation_player.has_animation(desired_animation) and model_animation_player.current_animation != desired_animation:
-		model_animation_player.play(desired_animation)
-	var stride := sin(animation_clock * (8.0 if moving else 1.6)) * (0.48 if moving else 0.025)
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var moving := speed > 0.35 and disabled_timer <= 0.0
+	var stride := sin(animation_clock * (7.0 if moving else 1.4)) * (0.34 if moving else 0.012)
 	for i in range(arm_pivots.size()):
-		arm_pivots[i].rotation.x = stride * (0.8 if i == 0 else -0.8)
+		arm_pivots[i].rotation.x = stride * (0.65 if i == 0 else -0.65)
 	for i in range(leg_pivots.size()):
-		leg_pivots[i].rotation.x = stride * (1.0 if i == 0 else -1.0)
-	visual_root.position.y = sin(animation_clock * (7.5 if moving else 2.2)) * (0.045 if moving else 0.025)
+		leg_pivots[i].rotation.x = stride * (0.8 if i == 0 else -0.8)
+	visual_root.position.y = sin(animation_clock * (6.8 if moving else 2.0)) * (0.035 if moving else 0.012)
 	if disabled_timer > 0.0:
 		visual_root.rotation.z = lerpf(visual_root.rotation.z, 0.0, minf(delta * 5.0, 1.0))
 	else:
-		var target_tilt := sin(animation_clock * 3.0) * 0.035
-		visual_root.rotation.z = lerpf(visual_root.rotation.z, target_tilt, minf(delta * 3.0, 1.0))
+		var idle_tilt := sin(animation_clock * 2.2) * 0.018
+		visual_root.rotation.z = lerpf(visual_root.rotation.z, idle_tilt, minf(delta * 3.0, 1.0))
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -152,10 +149,10 @@ func _physics_process(delta: float) -> void:
 	var offset := player.global_position - global_position
 	offset.y = 0.0
 	if offset.length() <= DETECTION_RANGE:
-		if offset.length() > 1.45:
-			var chase_direction := offset.normalized()
-			velocity.x = chase_direction.x * CHASE_SPEED
-			velocity.z = chase_direction.z * CHASE_SPEED
+		if offset.length() > 1.55:
+			var direction := offset.normalized()
+			velocity.x = direction.x * CHASE_SPEED
+			velocity.z = direction.z * CHASE_SPEED
 			look_at(Vector3(player.global_position.x, global_position.y, player.global_position.z), Vector3.UP)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, delta * 8.0)
@@ -166,8 +163,8 @@ func _physics_process(delta: float) -> void:
 
 func _patrol(delta: float) -> void:
 	var target_x := patrol_origin.x + sin(Time.get_ticks_msec() / 1400.0) * 4.0
-	var patrol_direction := signf(target_x - global_position.x)
-	velocity.x = patrol_direction * PATROL_SPEED
+	var direction := signf(target_x - global_position.x)
+	velocity.x = direction * PATROL_SPEED
 	velocity.z = move_toward(velocity.z, 0.0, delta * 5.0)
 	if absf(target_x - global_position.x) > 0.2:
-		rotation.y = 0.0 if patrol_direction > 0.0 else PI
+		rotation.y = 0.0 if direction > 0.0 else PI
