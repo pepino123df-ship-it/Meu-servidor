@@ -23,8 +23,8 @@ func _build_world() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.012, 0.035, 0.075)
-	sky_material.sky_horizon_color = Color(0.08, 0.19, 0.27)
+	sky_material.sky_top_color = Color(0.018, 0.055, 0.105)
+	sky_material.sky_horizon_color = Color(0.16, 0.29, 0.38)
 	sky_material.ground_bottom_color = Color(0.012, 0.02, 0.035)
 	sky_material.ground_horizon_color = Color(0.07, 0.12, 0.17)
 	sky_material.sun_angle_max = 18.0
@@ -32,21 +32,21 @@ func _build_world() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.38, 0.52, 0.72)
-	env.ambient_light_energy = 1.05
+	env.ambient_light_color = Color(0.52, 0.62, 0.76)
+	env.ambient_light_energy = 1.2
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.12, 0.2, 0.29)
-	env.fog_density = 0.0035
+	env.fog_light_color = Color(0.17, 0.25, 0.34)
+	env.fog_density = 0.0024
 	env.glow_enabled = true
-	env.glow_intensity = 0.38
-	env.glow_strength = 0.7
+	env.glow_intensity = 0.28
+	env.glow_strength = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.15
+	env.tonemap_exposure = 1.22
 	world_env.environment = env
 	add_child(world_env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -25, 0)
-	sun.light_energy = 1.45
+	sun.light_energy = 1.65
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 110.0
 	add_child(sun)
