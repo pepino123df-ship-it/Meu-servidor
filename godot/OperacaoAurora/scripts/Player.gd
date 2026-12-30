@@ -58,7 +58,24 @@ func _build_character_visual() -> void:
 	model.name = "RaviAstronauta"
 	model.scale = Vector3.ONE
 	visual_root.add_child(model)
+	_refine_model_materials(model)
 	model_animation_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+func _refine_model_materials(root: Node) -> void:
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if mesh_instance.mesh == null:
+			continue
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var source_material := mesh_instance.get_active_material(surface_index)
+			if source_material is StandardMaterial3D:
+				var refined := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+				refined.roughness = clampf(refined.roughness, 0.38, 0.82)
+				refined.clearcoat_enabled = true
+				refined.clearcoat = 0.18
+				refined.clearcoat_roughness = 0.3
+				mesh_instance.set_surface_override_material(surface_index, refined)
 
 func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
