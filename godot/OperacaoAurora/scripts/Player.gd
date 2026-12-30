@@ -1,7 +1,7 @@
 extends CharacterBody3D
 
-const SPEED := 6.0
-const DODGE_SPEED := 13.0
+const SPEED := 6.2
+const DODGE_SPEED := 13.5
 const MOUSE_SENSITIVITY := 0.0025
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pivot: Node3D
@@ -10,29 +10,33 @@ var emp_cooldown := 0.0
 var health := 100
 var touch_mode := false
 var visual_root: Node3D
-var model_animation_player: AnimationPlayer
 var animation_clock := 0.0
 var arm_pivots: Array[Node3D] = []
 var leg_pivots: Array[Node3D] = []
+var suit_material: StandardMaterial3D
+var armor_material: StandardMaterial3D
+var dark_material: StandardMaterial3D
+var visor_material: StandardMaterial3D
+var accent_material: StandardMaterial3D
 
 func _ready() -> void:
 	_build_character_visual()
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.38
-	shape.height = 1.8
+	shape.height = 1.82
 	collision.shape = shape
-	collision.position.y = 0.9
+	collision.position.y = 0.91
 	add_child(collision)
 	camera_pivot = Node3D.new()
-	camera_pivot.position.y = 1.55
+	camera_pivot.position.y = 1.58
 	add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 1.15, 5.4)
-	camera.rotation_degrees.x = -11
-	camera.fov = 68
+	camera.position = Vector3(0, 1.12, 5.2)
+	camera.rotation_degrees.x = -12
+	camera.fov = 66
 	camera.near = 0.08
-	camera.far = 180.0
+	camera.far = 220.0
 	camera.current = true
 	camera_pivot.add_child(camera)
 	_add_input_actions()
@@ -40,68 +44,92 @@ func _ready() -> void:
 	if touch_mode:
 		_build_touch_controls()
 
+func _mat(color: Color, metallic: float, roughness: float, emission := Color.BLACK) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = metallic
+	material.roughness = roughness
+	if emission != Color.BLACK:
+		material.emission_enabled = true
+		material.emission = emission
+		material.emission_energy_multiplier = 1.35
+	return material
+
+func _mesh(parent: Node3D, mesh: Mesh, position: Vector3, scale_value: Vector3, material: Material, part_name: String) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = part_name
+	instance.mesh = mesh
+	instance.position = position
+	instance.scale = scale_value
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	parent.add_child(instance)
+	return instance
+
+func _box(parent: Node3D, position: Vector3, size: Vector3, material: Material, part_name: String) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	_mesh(parent, mesh, position, Vector3.ONE, material, part_name)
+
+func _sphere(parent: Node3D, position: Vector3, scale_value: Vector3, material: Material, part_name: String) -> void:
+	var mesh := SphereMesh.new()
+	_mesh(parent, mesh, position, scale_value, material, part_name)
+
+func _capsule(parent: Node3D, position: Vector3, radius: float, height: float, material: Material, part_name: String) -> void:
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	_mesh(parent, mesh, position, Vector3.ONE, material, part_name)
+
 func _build_character_visual() -> void:
 	visual_root = Node3D.new()
-	visual_root.name = "RaviModelo3D"
+	visual_root.name = "Ravi_Operador"
 	add_child(visual_root)
 
-	var model_scene := load("res://assets/models/Ravi_Astronaut.glb") as PackedScene
-	if model_scene == null:
-		push_error("Nao foi possivel carregar Ravi_Astronaut.glb")
-		return
+	suit_material = _mat(Color(0.19, 0.24, 0.29), 0.18, 0.62)
+	armor_material = _mat(Color(0.72, 0.77, 0.79), 0.62, 0.3)
+	dark_material = _mat(Color(0.035, 0.055, 0.075), 0.42, 0.34)
+	visor_material = _mat(Color(0.012, 0.075, 0.11), 0.82, 0.12, Color(0.015, 0.16, 0.23))
+	accent_material = _mat(Color(0.9, 0.31, 0.09), 0.38, 0.3, Color(0.3, 0.055, 0.01))
 
-	var model := model_scene.instantiate() as Node3D
-	if model == null:
-		push_error("O modelo Ravi nao possui uma raiz Node3D")
-		return
+	# Silhueta adulta: tronco técnico, membros segmentados e capacete de escala humana.
+	_capsule(visual_root, Vector3(0, 1.12, 0), 0.29, 0.78, suit_material, "Torso_pressurizado")
+	_box(visual_root, Vector3(0, 1.22, -0.025), Vector3(0.48, 0.48, 0.19), armor_material, "Peitoral_composto")
+	_box(visual_root, Vector3(0, 1.22, 0.085), Vector3(0.22, 0.24, 0.035), dark_material, "Painel_peitoral")
+	_box(visual_root, Vector3(0, 0.79, 0), Vector3(0.43, 0.16, 0.34), dark_material, "Cinto_modular")
+	_box(visual_root, Vector3(0, 0.79, 0.19), Vector3(0.16, 0.12, 0.035), accent_material, "Fecho_cinto")
+	_box(visual_root, Vector3(0, 1.17, -0.25), Vector3(0.4, 0.47, 0.24), dark_material, "Mochila_suporte_vida")
+	_box(visual_root, Vector3(0, 1.2, -0.39), Vector3(0.27, 0.24, 0.08), armor_material, "Modulo_energia")
+	_sphere(visual_root, Vector3(0, 1.76, 0), Vector3(0.34, 0.35, 0.34), armor_material, "Capacete_composto")
+	_sphere(visual_root, Vector3(0, 1.77, 0.255), Vector3(0.275, 0.235, 0.105), visor_material, "Visor_panoramico")
+	_box(visual_root, Vector3(0, 1.53, 0.01), Vector3(0.34, 0.075, 0.34), dark_material, "Anel_trava_capacete")
+	_box(visual_root, Vector3(-0.345, 1.76, 0), Vector3(0.07, 0.18, 0.18), accent_material, "Comunicador_esquerdo")
+	_box(visual_root, Vector3(0.345, 1.76, 0), Vector3(0.07, 0.18, 0.18), dark_material, "Comunicador_direito")
+	_box(visual_root, Vector3(0, 1.37, 0.18), Vector3(0.2, 0.055, 0.025), accent_material, "Identificacao")
 
-	model.name = "RaviAstronauta"
-	model.scale = Vector3.ONE
-	visual_root.add_child(model)
-	_refine_model_materials(model)
-	model_animation_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	for side in [-1.0, 1.0]:
+		var shoulder := Node3D.new()
+		shoulder.position = Vector3(side * 0.36, 1.42, 0)
+		visual_root.add_child(shoulder)
+		arm_pivots.append(shoulder)
+		_sphere(shoulder, Vector3(0, 0, 0), Vector3(0.2, 0.18, 0.19), armor_material, "Ombreira")
+		_capsule(shoulder, Vector3(0, -0.23, 0), 0.105, 0.43, suit_material, "Braco_articulado")
+		_capsule(shoulder, Vector3(0, -0.49, 0.015), 0.09, 0.2, armor_material, "Antebraco_blindado")
+		_box(shoulder, Vector3(0, -0.58, 0.025), Vector3(0.16, 0.12, 0.14), dark_material, "Luva_tatica")
+		_box(shoulder, Vector3(0, -0.3, 0.105), Vector3(0.13, 0.08, 0.035), accent_material if side < 0 else dark_material, "Faixa_braco")
+		var hip := Node3D.new()
+		hip.position = Vector3(side * 0.145, 0.72, 0)
+		visual_root.add_child(hip)
+		leg_pivots.append(hip)
+		_capsule(hip, Vector3(0, -0.22, 0), 0.125, 0.52, suit_material, "Coxa")
+		_box(hip, Vector3(0, -0.16, 0.115), Vector3(0.22, 0.24, 0.09), armor_material, "Placa_coxa")
+		_sphere(hip, Vector3(0, -0.48, 0.025), Vector3(0.14, 0.13, 0.14), dark_material, "Articulacao_joelho")
+		_capsule(hip, Vector3(0, -0.68, 0), 0.105, 0.42, suit_material, "Canela")
+		_box(hip, Vector3(0, -0.87, 0.075), Vector3(0.22, 0.17, 0.34), dark_material, "Bota_magnetica")
+		_box(hip, Vector3(0, -0.83, 0.23), Vector3(0.17, 0.07, 0.035), armor_material, "Protetor_bota")
 
-func _refine_model_materials(root: Node) -> void:
-	for node in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := node as MeshInstance3D
-		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		if mesh_instance.mesh == null:
-			continue
-		for surface_index in range(mesh_instance.mesh.get_surface_count()):
-			var source_material := mesh_instance.get_active_material(surface_index)
-			if source_material is StandardMaterial3D:
-				var refined := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
-				refined.roughness = clampf(refined.roughness, 0.38, 0.82)
-				refined.clearcoat_enabled = true
-				refined.clearcoat = 0.18
-				refined.clearcoat_roughness = 0.3
-				mesh_instance.set_surface_override_material(surface_index, refined)
-
-func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = roughness
-	if emission:
-		mat.emission_enabled = true
-		mat.emission = color
-		mat.emission_energy_multiplier = 1.5
-	return mat
-
-func _piece(mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> void:
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.position = pos
-	part.scale = scale_value
-	part.material_override = mat
-	visual_root.add_child(part)
-
-func _piece_at(parent: Node3D, mesh: Mesh, pos: Vector3, scale_value: Vector3, mat: Material) -> void:
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.position = pos
-	part.scale = scale_value
-	part.material_override = mat
-	parent.add_child(part)
+	_box(visual_root, Vector3(-0.27, 1.02, 0.02), Vector3(0.12, 0.22, 0.2), dark_material, "Bolsa_ferramentas")
+	_box(visual_root, Vector3(0.27, 1.02, 0.02), Vector3(0.12, 0.22, 0.2), dark_material, "Cartucho_auxiliar")
 
 func _add_input_actions() -> void:
 	_bind_key("move_forward", KEY_W)
@@ -122,7 +150,6 @@ func _bind_key(action: String, key: Key) -> void:
 		var event := InputEventKey.new()
 		event.physical_keycode = key
 		InputMap.action_add_event(action, event)
-
 
 func _build_touch_controls() -> void:
 	var layer := CanvasLayer.new()
@@ -150,7 +177,7 @@ func _add_touch_button(root: Control, caption: String, offset: Vector2, action: 
 	button.anchor_bottom = 1.0
 	button.position = offset
 	button.add_theme_font_size_override("font_size", 16)
-	button.modulate = Color(0.75, 0.9, 1.0, 0.88)
+	button.modulate = Color(0.78, 0.88, 0.96, 0.92)
 	root.add_child(button)
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
@@ -172,35 +199,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not touch_mode and event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-
 func _process(delta: float) -> void:
-	if visual_root == null:
-		return
 	animation_clock += delta
-	var movement_speed := Vector2(velocity.x, velocity.z).length()
-	var moving := movement_speed > 0.7
-	var desired_animation := "idle"
-	if moving:
-		desired_animation = "run" if movement_speed > 7.0 else "walk"
-	if dodge_timer > 0.0:
-		desired_animation = "run"
-	if model_animation_player and model_animation_player.has_animation(desired_animation) and model_animation_player.current_animation != desired_animation:
-		model_animation_player.play(desired_animation)
-	var stride := sin(animation_clock * (10.5 if moving else 1.8)) * (0.62 if moving else 0.035)
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var moving := speed > 0.65
+	var stride := sin(animation_clock * (9.2 if moving else 1.5)) * (0.52 if moving else 0.018)
 	for i in range(arm_pivots.size()):
-		arm_pivots[i].rotation.x = stride * (0.85 if i == 0 else -0.85)
+		arm_pivots[i].rotation.x = stride * (0.78 if i == 0 else -0.78)
 	for i in range(leg_pivots.size()):
 		leg_pivots[i].rotation.x = stride * (1.0 if i == 0 else -1.0)
-	var bob_amount := 0.035 if moving else 0.012
-	visual_root.position.y = sin(animation_clock * (12.0 if moving else 2.0)) * bob_amount
-	var lean := clampf(-velocity.x * 0.018, -0.12, 0.12)
-	visual_root.rotation.z = lerpf(visual_root.rotation.z, lean, minf(delta * 8.0, 1.0))
+	visual_root.position.y = sin(animation_clock * (11.0 if moving else 2.0)) * (0.025 if moving else 0.008)
+	var target_lean := clampf(-velocity.x * 0.014, -0.1, 0.1)
+	visual_root.rotation.z = lerpf(visual_root.rotation.z, target_lean, minf(delta * 7.0, 1.0))
 	if dodge_timer > 0.0:
-		for arm in arm_pivots:
-			arm.rotation.x = -0.9
-		visual_root.rotation.x = lerpf(visual_root.rotation.x, -0.22, minf(delta * 12.0, 1.0))
+		visual_root.rotation.x = lerpf(visual_root.rotation.x, -0.18, minf(delta * 10.0, 1.0))
 	else:
-		visual_root.rotation.x = lerpf(visual_root.rotation.x, 0.0, minf(delta * 8.0, 1.0))
+		visual_root.rotation.x = lerpf(visual_root.rotation.x, 0.0, minf(delta * 7.0, 1.0))
 
 func _physics_process(delta: float) -> void:
 	if health <= 0:
@@ -226,11 +240,11 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 			velocity.z = move_toward(velocity.z, 0, SPEED)
 		if Input.is_action_just_pressed("dodge") and is_on_floor():
-			dodge_timer = 0.22
+			dodge_timer = 0.24
 	if Input.is_action_just_pressed("emp") and emp_cooldown <= 0.0:
 		emp_cooldown = 1.5
 		var enemy := get_parent().get_node_or_null("SentinelaNEXUS") as CharacterBody3D
-		if enemy and global_position.distance_to(enemy.global_position) < 10.0 and enemy.has_method("disable_temporarily"):
-			enemy.disable_temporarily(3.0)
+		if enemy and global_position.distance_to(enemy.global_position) < 11.0 and enemy.has_method("disable_temporarily"):
+			enemy.disable_temporarily(3.2)
 	emp_cooldown = maxf(0.0, emp_cooldown - delta)
 	move_and_slide()
