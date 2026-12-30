@@ -24,6 +24,16 @@ jobs:
       - name: Importar recursos do projeto
         run: godot --headless --editor --path godot/OperacaoAurora --quit
 
+      - name: Instalar templates oficiais de exportação Godot 4.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot-templates"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" --output "$RUNNER_TEMP/godot-templates/templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot-templates/templates.tpz" -d "$RUNNER_TEMP/godot-templates"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          cp -a "$RUNNER_TEMP/godot-templates/templates/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
       - name: Exportar executável Linux
         run: |
           mkdir -p godot/OperacaoAurora/build
