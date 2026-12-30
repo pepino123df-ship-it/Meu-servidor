@@ -1,0 +1,42 @@
+name: Build Operação Aurora
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "godot/OperacaoAurora/**"
+      - ".github/workflows/build-operacao-aurora.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-build:
+    name: Exportar jogo para Linux
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Importar recursos do projeto
+        run: godot --headless --editor --path godot/OperacaoAurora --quit
+
+      - name: Exportar executável Linux
+        run: |
+          mkdir -p godot/OperacaoAurora/build
+          godot --headless --path godot/OperacaoAurora --export-release "Linux/X11" godot/OperacaoAurora/build/OperacaoAurora.x86_64
+
+      - name: Empacotar build
+        run: |
+          cd godot/OperacaoAurora/build
+          tar -czf OperacaoAurora-Linux-x86_64.tar.gz OperacaoAurora.x86_64
+
+      - name: Publicar build como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: OperacaoAurora-Linux-x86_64
+          path: godot/OperacaoAurora/build/OperacaoAurora-Linux-x86_64.tar.gz
+          retention-days: 14
