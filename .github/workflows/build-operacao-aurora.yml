@@ -48,7 +48,7 @@ jobs:
           export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
           echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
           sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           mkdir -p godot/OperacaoAurora/build "$HOME/.config/godot"
           keytool -genkeypair -noprompt -keystore godot/OperacaoAurora/build/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
