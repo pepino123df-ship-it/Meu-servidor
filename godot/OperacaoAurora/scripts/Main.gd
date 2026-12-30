@@ -7,6 +7,8 @@ var objective_complete := false
 var hud: Label
 var status_label: Label
 var health_label: Label
+var objective_distance_label: Label
+var threat_label: Label
 var sentinel: CharacterBody3D
 var contact_cooldown := 0.0
 var mission_failed := false
@@ -147,6 +149,20 @@ func _build_hud() -> void:
 	health_label.text = "INTEGRIDADE DO TRAJE  100%"
 	layer.add_child(health_label)
 
+	objective_distance_label = Label.new()
+	objective_distance_label.position = Vector2(36, 140)
+	objective_distance_label.add_theme_font_size_override("font_size", 14)
+	objective_distance_label.add_theme_color_override("font_color", Color(0.35, 0.82, 1.0))
+	objective_distance_label.text = "REPETIDOR: CALCULANDO ROTA..."
+	layer.add_child(objective_distance_label)
+
+	threat_label = Label.new()
+	threat_label.position = Vector2(36, 162)
+	threat_label.add_theme_font_size_override("font_size", 13)
+	threat_label.add_theme_color_override("font_color", Color(0.95, 0.62, 0.28))
+	threat_label.text = "NEXUS: VARREDURA ATIVA"
+	layer.add_child(threat_label)
+
 	var reticle_h := ColorRect.new()
 	reticle_h.size = Vector2(18, 2)
 	reticle_h.position = Vector2(631, 359)
@@ -265,6 +281,20 @@ func _process(delta: float) -> void:
 		return
 	var current_health := int(player_node.get("health"))
 	health_label.text = "INTEGRIDADE: %d%%" % current_health
+
+	var repeater_distance := player_node.global_position.distance_to(Vector3(0, 0, -25))
+	if objective_complete:
+		objective_distance_label.text = "REPETIDOR: DESATIVADO"
+	else:
+		objective_distance_label.text = "DISTÂNCIA ATÉ O REPETIDOR: %d m" % int(round(repeater_distance))
+	if sentinel:
+		var threat_distance := player_node.global_position.distance_to(sentinel.global_position)
+		if threat_distance <= 15.0:
+			threat_label.text = "ALERTA: NEXUS DETECTOU VOCÊ — %d m" % int(round(threat_distance))
+			threat_label.add_theme_color_override("font_color", Color(1.0, 0.34, 0.22))
+		else:
+			threat_label.text = "NEXUS: FORA DO ALCANCE DE DETECÇÃO"
+			threat_label.add_theme_color_override("font_color", Color(0.95, 0.62, 0.28))
 	if current_health <= 0:
 		mission_failed = true
 		status_label.text = "RAVI FOI DESABILITADO."
