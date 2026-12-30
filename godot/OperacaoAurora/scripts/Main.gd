@@ -109,13 +109,13 @@ func _build_hud() -> void:
 
 	var top_panel := ColorRect.new()
 	top_panel.position = Vector2(18, 18)
-	top_panel.size = Vector2(690, 132)
+	top_panel.size = Vector2(690, 190)
 	top_panel.color = Color(0.012, 0.025, 0.04, 0.88)
 	layer.add_child(top_panel)
 
 	var accent := ColorRect.new()
 	accent.position = Vector2(18, 18)
-	accent.size = Vector2(4, 132)
+	accent.size = Vector2(4, 190)
 	accent.color = Color(0.12, 0.72, 0.95, 1.0)
 	layer.add_child(accent)
 
