@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 		arm_pivots[i].rotation.x = stride * (0.65 if i == 0 else -0.65)
 	for i in range(leg_pivots.size()):
 		leg_pivots[i].rotation.x = stride * (0.8 if i == 0 else -0.8)
-	visual_root.position.y = sin(animation_clock * (6.8 if moving else 2.0)) * (0.035 if moving else 0.012)
+	visual_root.position.y = 0.26 + sin(animation_clock * (6.8 if moving else 2.0)) * (0.035 if moving else 0.012)
 	if disabled_timer > 0.0:
 		visual_root.rotation.z = lerpf(visual_root.rotation.z, 0.0, minf(delta * 5.0, 1.0))
 	else:
