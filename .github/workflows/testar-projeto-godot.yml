@@ -15,7 +15,7 @@ permissions:
 jobs:
   godot-tests:
     name: Importar e executar testes headless
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
@@ -30,11 +30,20 @@ jobs:
           fi
           echo "PROJECT_PATH=$PROJECT_PATH" >> "$GITHUB_ENV"
 
-      - name: Instalar Godot 4.3
-        uses: firebelley/setup-godot@v1
-        with:
-          version: 4.3.0
-          use-dotnet: false
+      - name: Instalar Godot 4.3 (binário oficial)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip" \
+            --output "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          mv "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          godot --version
 
       - name: Importar recursos e validar projeto
         shell: bash
