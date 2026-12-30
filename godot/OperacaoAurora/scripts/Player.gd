@@ -44,61 +44,21 @@ func _build_character_visual() -> void:
 	visual_root = Node3D.new()
 	visual_root.name = "RaviModelo3D"
 	add_child(visual_root)
-	var dark := _material(Color(0.035, 0.07, 0.11), 0.72)
-	var armor := _material(Color(0.16, 0.24, 0.31), 0.38)
-	var light := _material(Color(0.04, 0.72, 0.9), 0.28, true)
-	var visor := _material(Color(0.015, 0.12, 0.2), 0.18, true)
-	var fabric := _material(Color(0.12, 0.17, 0.21), 0.88)
-	var skin := _material(Color(0.55, 0.37, 0.26), 0.8)
-	var torso := CapsuleMesh.new()
-	torso.radius = 0.34
-	torso.height = 0.82
-	_piece(torso, Vector3(0, 1.05, 0), Vector3(1, 1, 0.72), fabric)
-	var chest := BoxMesh.new()
-	chest.size = Vector3(0.64, 0.48, 0.24)
-	_piece(chest, Vector3(0, 1.18, -0.13), Vector3.ONE, armor)
-	var chest_light := SphereMesh.new()
-	chest_light.radius = 0.075
-	chest_light.height = 0.15
-	_piece(chest_light, Vector3(0, 1.18, -0.27), Vector3.ONE, light)
-	var backpack := BoxMesh.new()
-	backpack.size = Vector3(0.48, 0.58, 0.22)
-	_piece(backpack, Vector3(0, 1.12, 0.24), Vector3.ONE, dark)
-	var head := SphereMesh.new()
-	head.radius = 0.23
-	head.height = 0.46
-	_piece(head, Vector3(0, 1.72, 0), Vector3(0.92, 1.0, 0.88), armor)
-	var face := BoxMesh.new()
-	face.size = Vector3(0.3, 0.12, 0.045)
-	_piece(face, Vector3(0, 1.73, -0.205), Vector3.ONE, visor)
-	for side in [-1.0, 1.0]:
-		var shoulder := SphereMesh.new()
-		shoulder.radius = 0.16
-		shoulder.height = 0.3
-		_piece(shoulder, Vector3(side * 0.43, 1.35, 0), Vector3.ONE, armor)
-		var arm := Node3D.new()
-		arm.position = Vector3(side * 0.43, 1.31, 0)
-		visual_root.add_child(arm)
-		var upper := CapsuleMesh.new()
-		upper.radius = 0.105
-		upper.height = 0.48
-		_piece_at(arm, upper, Vector3(0, -0.23, 0), Vector3.ONE, fabric)
-		var forearm := BoxMesh.new()
-		forearm.size = Vector3(0.19, 0.34, 0.2)
-		_piece_at(arm, forearm, Vector3(0, -0.57, -0.015), Vector3.ONE, armor)
-		arm_pivots.append(arm)
-		var leg := Node3D.new()
-		leg.position = Vector3(side * 0.19, 0.72, 0)
-		visual_root.add_child(leg)
-		var thigh := CapsuleMesh.new()
-		thigh.radius = 0.13
-		thigh.height = 0.48
-		_piece_at(leg, thigh, Vector3(0, -0.22, 0), Vector3.ONE, fabric)
-		var boot := BoxMesh.new()
-		boot.size = Vector3(0.24, 0.18, 0.38)
-		_piece_at(leg, boot, Vector3(0, -0.49, -0.07), Vector3.ONE, dark)
-		leg_pivots.append(leg)
 
+	var model_scene := load("res://assets/models/Ravi_Astronaut.glb") as PackedScene
+	if model_scene == null:
+		push_error("Nao foi possivel carregar Ravi_Astronaut.glb")
+		return
+
+	var model := model_scene.instantiate() as Node3D
+	if model == null:
+		push_error("O modelo Ravi nao possui uma raiz Node3D")
+		return
+
+	model.name = "RaviAstronauta"
+	model.scale = Vector3.ONE
+	visual_root.add_child(model)
+	model_animation_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 
 func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
