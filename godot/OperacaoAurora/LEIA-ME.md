@@ -1,33 +1,32 @@
-# Operação Aurora — jogo base Godot 4
+# Operação Aurora — Godot 4
 
-Protótipo jogável 3D de ação em terceira pessoa. Ravi Costa e a Sentinela NEXUS usam modelos 3D procedurais articulados, construídos com malhas 3D e materiais no Godot. Os braços e as pernas recebem animação procedural durante o movimento. Não são modelos GLB externos nem animações esqueléticas.
+Jogo 3D de ação e exploração em terceira pessoa. A versão atual usa personagens montados por geometria procedural no próprio Godot: Ravi é um operador espacial adulto com traje pressurizado, capacete, visor, placas de proteção, mochila técnica e botas; NEXUS é uma unidade robótica pesada com placas metálicas, sensores luminosos, núcleo de energia e membros articulados.
 
-## Abrir
+## Abrir o projeto
 1. Instale Godot 4.x.
-2. No Project Manager, importe esta pasta.
-3. Abra o projeto e execute a cena principal com F6/F5 (F5).
+2. No Project Manager, importe especificamente esta pasta `godot/OperacaoAurora`.
+3. Abra o projeto e execute com F5.
 
 ## Controles
 - WASD: movimentar Ravi.
 - Mouse: controlar a câmera no PC.
-- Celular: direcional na tela, botões de esquiva, EMP e interação; arraste o lado direito da tela para olhar.
-- Celular: botões na tela para movimentação, esquiva, EMP e interação; arraste o lado direito da tela para girar a câmera.
 - Espaço: esquiva.
-- Clique esquerdo: pulso EMP; desativa temporariamente a Sentinela quando ela está próxima.
-- E: desativar o repetidor quando estiver perto.
+- Clique esquerdo: pulso EMP; desativa temporariamente NEXUS quando está próximo.
+- E: interagir com o repetidor quando estiver perto.
 - Esc: liberar o cursor.
-- R: reiniciar depois de Ravi perder toda a integridade.
+- R: reiniciar depois de perder toda a integridade.
+- Celular: use os botões na tela para movimentar, esquivar, usar EMP e interagir; arraste o lado direito para controlar a câmera.
 
-## Objetivo da missão
-Atravesse o Distrito Aurora, evite a Sentinela NEXUS ou use o pulso EMP para ganhar tempo e aproxime-se do repetidor azul. Pressione E para desativá-lo e concluir a missão.
+## Objetivo
+Atravesse o Distrito Aurora, evite a Sentinela NEXUS ou use o pulso EMP para ganhar tempo. Alcance o repetidor azul e pressione E para concluir a missão.
 
-## Sistemas incluídos
-- Cenário urbano procedural com prédios, janelas luminosas, avenida, postes e barreiras.
-- Ravi com modelo 3D procedural estilizado, câmera em terceira pessoa, movimentação, esquiva e integridade.
-- Sentinela NEXUS com modelo 3D procedural metálico, núcleo luminoso e membros articulados.
-- Sentinela NEXUS com patrulha, detecção, perseguição e contato que reduz a integridade.
-- Pulso EMP com recarga e desativação temporária da Sentinela.
-- Objetivo de missão, HUD, estado de derrota e reinício.
+## O que está incluído
+- Personagens 3D procedurais com silhuetas adultas e mecânicas, materiais metálicos e detalhes de equipamento.
+- Animação procedural de braços, pernas e corpo durante o movimento.
+- NEXUS com patrulha, detecção, perseguição e efeito visual de EMP.
+- Cenário urbano sci-fi com prédios, janelas luminosas, avenida, postes e barreiras.
+- Iluminação, atmosfera e interface tática redesenhadas.
+- Controles para PC e celular, HUD de missão, integridade, derrota e reinício.
 
-## Limitações conhecidas
-Esta é uma primeira base de jogo, não uma versão final. Os personagens são construídos com malhas e materiais do próprio Godot e recebem movimento procedural dos membros; não dependem de arquivos GLB externos. Ainda faltam animações esqueléticas, áudio, variedade de inimigos, níveis adicionais, menus, salvamento e testes de exportação para Android. O projeto precisa ser aberto e executado no Godot 4 para validação de runtime.
+## Estado e limitações
+Esta é uma versão de desenvolvimento. Os personagens são construídos por código com malhas primitivas refinadas; não são modelos humanos hiper-realistas nem possuem animação esquelética capturada. O projeto ainda precisa de validação dentro do Godot 4, além de áudio, menus, salvamento, fases adicionais e testes de exportação para Android. Não foi possível executar o Godot neste ambiente, portanto não há confirmação de teste de runtime.
