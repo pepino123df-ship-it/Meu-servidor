@@ -30,60 +30,21 @@ func _build_robot_visual() -> void:
 	visual_root = Node3D.new()
 	visual_root.name = "NEXUSModelo3D"
 	add_child(visual_root)
-	var metal := _material(Color(0.19, 0.25, 0.31), 0.28)
-	var dark := _material(Color(0.035, 0.055, 0.075), 0.42)
-	var red := _material(Color(0.95, 0.055, 0.035), 0.22, true)
-	var joint := _material(Color(0.08, 0.12, 0.16), 0.5)
-	var torso := BoxMesh.new()
-	torso.size = Vector3(0.78, 0.82, 0.42)
-	_piece(torso, Vector3(0, 1.13, 0), Vector3.ONE, metal)
-	var chest := BoxMesh.new()
-	chest.size = Vector3(0.52, 0.48, 0.12)
-	_piece(chest, Vector3(0, 1.2, -0.25), Vector3.ONE, dark)
-	var core := SphereMesh.new()
-	core.radius = 0.13
-	core.height = 0.26
-	_piece(core, Vector3(0, 1.2, -0.34), Vector3.ONE, red)
-	var head := BoxMesh.new()
-	head.size = Vector3(0.48, 0.38, 0.4)
-	_piece(head, Vector3(0, 1.78, -0.015), Vector3.ONE, dark)
-	var sensor := BoxMesh.new()
-	sensor.size = Vector3(0.3, 0.075, 0.045)
-	_piece(sensor, Vector3(0, 1.8, -0.23), Vector3.ONE, red)
-	var antenna := CylinderMesh.new()
-	antenna.top_radius = 0.025
-	antenna.bottom_radius = 0.04
-	antenna.height = 0.34
-	_piece(antenna, Vector3(0.17, 2.12, 0), Vector3.ONE, metal)
-	var pack := BoxMesh.new()
-	pack.size = Vector3(0.56, 0.56, 0.24)
-	_piece(pack, Vector3(0, 1.18, 0.32), Vector3.ONE, dark)
-	for side in [-1.0, 1.0]:
-		var shoulder := BoxMesh.new()
-		shoulder.size = Vector3(0.3, 0.32, 0.34)
-		_piece(shoulder, Vector3(side * 0.55, 1.42, 0), Vector3.ONE, metal)
-		var arm := Node3D.new()
-		arm.position = Vector3(side * 0.56, 1.32, 0)
-		visual_root.add_child(arm)
-		var upper := CapsuleMesh.new()
-		upper.radius = 0.13
-		upper.height = 0.48
-		_piece_at(arm, upper, Vector3(0, -0.24, 0), Vector3.ONE, joint)
-		var forearm := BoxMesh.new()
-		forearm.size = Vector3(0.24, 0.38, 0.28)
-		_piece_at(arm, forearm, Vector3(0, -0.57, -0.015), Vector3.ONE, metal)
-		arm_pivots.append(arm)
-		var leg := Node3D.new()
-		leg.position = Vector3(side * 0.23, 0.72, 0)
-		visual_root.add_child(leg)
-		var thigh := BoxMesh.new()
-		thigh.size = Vector3(0.27, 0.52, 0.3)
-		_piece_at(leg, thigh, Vector3(0, -0.25, 0), Vector3.ONE, metal)
-		var shin := BoxMesh.new()
-		shin.size = Vector3(0.23, 0.36, 0.26)
-		_piece_at(leg, shin, Vector3(0, -0.59, 0), Vector3.ONE, joint)
-		leg_pivots.append(leg)
 
+	var model_scene := load("res://assets/models/NEXUS_Robot.glb") as PackedScene
+	if model_scene == null:
+		push_error("Nao foi possivel carregar NEXUS_Robot.glb")
+		return
+
+	var model := model_scene.instantiate() as Node3D
+	if model == null:
+		push_error("O modelo NEXUS nao possui uma raiz Node3D")
+		return
+
+	model.name = "NEXUSRobot"
+	model.scale = Vector3.ONE
+	visual_root.add_child(model)
+	model_animation_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 
 func _material(color: Color, roughness: float, emission := false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
