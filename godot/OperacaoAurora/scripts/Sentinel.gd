@@ -68,6 +68,7 @@ func _capsule(parent: Node3D, position: Vector3, radius: float, height: float, m
 func _build_robot_visual() -> void:
 	visual_root = Node3D.new()
 	visual_root.name = "NEXUS_Mecha"
+	visual_root.rotation.y = PI
 	add_child(visual_root)
 	armor_material = _mat(Color(0.28, 0.34, 0.39), 0.82, 0.26)
 	dark_material = _mat(Color(0.035, 0.055, 0.07), 0.68, 0.32)
