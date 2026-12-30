@@ -16,6 +16,8 @@ var end_overlay: ColorRect
 var end_title: Label
 var end_description: Label
 var end_screen_shown := false
+var data_cores: Array[Node3D] = []
+var cores_collected := 0
 
 func _ready() -> void:
 	_build_world()
@@ -68,6 +70,7 @@ func _build_world() -> void:
 	_build_street_props()
 	_build_distant_skyline()
 	_build_road_details()
+	_build_data_cores()
 
 func _make_box(label: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
@@ -284,9 +287,9 @@ func _process(delta: float) -> void:
 
 	var repeater_distance := player_node.global_position.distance_to(Vector3(0, 0, -25))
 	if objective_complete:
-		objective_distance_label.text = "REPETIDOR: DESATIVADO"
+		objective_distance_label.text = "NÚCLEOS: %d/3  |  REPETIDOR: DESATIVADO" % cores_collected
 	else:
-		objective_distance_label.text = "DISTÂNCIA ATÉ O REPETIDOR: %d m" % int(round(repeater_distance))
+		objective_distance_label.text = "NÚCLEOS DE ENERGIA: %d/3  |  REPETIDOR: %d m" % [cores_collected, int(round(repeater_distance))]
 	if sentinel:
 		var threat_distance := player_node.global_position.distance_to(sentinel.global_position)
 		if threat_distance <= 15.0:
@@ -313,12 +316,30 @@ func _process(delta: float) -> void:
 			status_label.text = "RAVI FOI DESABILITADO."
 			_show_end_screen(false)
 			return
+	var nearest_core: Node3D = null
+	var nearest_core_distance := 999.0
+	for core in data_cores:
+		if is_instance_valid(core):
+			var core_distance := player_node.global_position.distance_to(core.global_position)
+			if core_distance < nearest_core_distance:
+				nearest_core_distance = core_distance
+				nearest_core = core
+	if nearest_core and nearest_core_distance < 2.4:
+		status_label.text = "PRESSIONE E PARA RECUPERAR O NÚCLEO DE ENERGIA."
+		if Input.is_action_just_pressed("interact"):
+			data_cores.erase(nearest_core)
+			nearest_core.queue_free()
+			cores_collected += 1
+			status_label.text = "NÚCLEO RECUPERADO: %d/3" % cores_collected
+		return
 	var near_repeater := player_node.global_position.distance_to(Vector3(0, 0, -25)) < 4.0
-	if near_repeater:
+	if near_repeater and cores_collected < 3:
+		status_label.text = "REPETIDOR BLOQUEADO: RECUPERE OS 3 NÚCLEOS (%d/3)." % cores_collected
+	elif near_repeater:
 		status_label.text = "PRESSIONE E PARA DESATIVAR O REPETIDOR."
 	else:
-		status_label.text = "OBJETIVO: ALCANCE O REPETIDOR AZUL. A SENTINELA ESTA ATIVA."
-	if Input.is_action_just_pressed("interact") and near_repeater:
+		status_label.text = "OBJETIVO: RECUPERE 3 NÚCLEOS E ALCANCE O REPETIDOR."
+	if Input.is_action_just_pressed("interact") and near_repeater and cores_collected >= 3:
 		objective_complete = true
 		status_label.text = "OBJETIVO CONCLUIDO — ROTA PARA O ABRIGO LIBERADA!"
 		_show_end_screen(true)
@@ -370,6 +391,50 @@ func _make_visual_box(label: String, pos: Vector3, size: Vector3, material: Mate
 	mesh.material_override = material
 	mesh.position = pos
 	add_child(mesh)
+
+
+func _build_data_cores() -> void:
+	var core_material := StandardMaterial3D.new()
+	core_material.albedo_color = Color(0.08, 0.72, 1.0)
+	core_material.metallic = 0.45
+	core_material.roughness = 0.18
+	core_material.emission_enabled = true
+	core_material.emission = Color(0.02, 0.55, 1.0)
+	core_material.emission_energy_multiplier = 2.8
+	var ring_material := StandardMaterial3D.new()
+	ring_material.albedo_color = Color(0.12, 0.3, 0.38)
+	ring_material.metallic = 0.8
+	ring_material.roughness = 0.25
+	for index in range(3):
+		var core := Node3D.new()
+		core.name = "NucleoEnergia_%d" % (index + 1)
+		var positions := [Vector3(-3.0, 0.0, 1.0), Vector3(3.0, 0.0, -10.0), Vector3(-2.0, 0.0, -19.0)]
+		core.position = positions[index]
+		var housing := MeshInstance3D.new()
+		var housing_mesh := CylinderMesh.new()
+		housing_mesh.top_radius = 0.42
+		housing_mesh.bottom_radius = 0.42
+		housing_mesh.height = 0.16
+		housing.mesh = housing_mesh
+		housing.position.y = 0.12
+		housing.material_override = ring_material
+		core.add_child(housing)
+		var crystal := MeshInstance3D.new()
+		var crystal_mesh := SphereMesh.new()
+		crystal_mesh.radius = 0.28
+		crystal_mesh.height = 0.62
+		crystal.mesh = crystal_mesh
+		crystal.position.y = 0.62
+		crystal.material_override = core_material
+		core.add_child(crystal)
+		var light := OmniLight3D.new()
+		light.position.y = 0.75
+		light.light_color = Color(0.04, 0.62, 1.0)
+		light.light_energy = 0.8
+		light.omni_range = 4.0
+		core.add_child(light)
+		add_child(core)
+		data_cores.append(core)
 
 func _build_repeater() -> void:
 	var tower := StaticBody3D.new()
