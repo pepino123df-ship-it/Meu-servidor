@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           apt-get update -qq
-          apt-get install -y -qq curl unzip
+          apt-get install -y -qq curl unzip openjdk-17-jdk
           mkdir -p "$RUNNER_TEMP/godot-templates"
           curl --fail --location --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" --output "$RUNNER_TEMP/godot-templates/templates.tpz"
           unzip -q "$RUNNER_TEMP/godot-templates/templates.tpz" -d "$RUNNER_TEMP/godot-templates"
@@ -40,6 +40,24 @@ jobs:
         run: |
           mkdir -p godot/OperacaoAurora/build
           godot --headless --path godot/OperacaoAurora --export-release "Linux/X11" build/OperacaoAurora.x86_64
+
+      - name: Configurar SDK Android e assinatura de depuração
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          mkdir -p godot/OperacaoAurora/build "$HOME/.config/godot"
+          keytool -genkeypair -noprompt -keystore godot/OperacaoAurora/build/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
 
       - name: Exportar APK Android ARM64
         run: |
