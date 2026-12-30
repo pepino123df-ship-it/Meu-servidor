@@ -10,6 +10,10 @@ var health_label: Label
 var sentinel: CharacterBody3D
 var contact_cooldown := 0.0
 var mission_failed := false
+var end_overlay: ColorRect
+var end_title: Label
+var end_description: Label
+var end_screen_shown := false
 
 func _ready() -> void:
 	_build_world()
@@ -173,6 +177,86 @@ func _build_hud() -> void:
 	else:
 		help.text = "WASD MOVER   •   MOUSE OLHAR   •   ESPAÇO ESQUIVA   •   CLIQUE EMP   •   E INTERAGIR"
 	layer.add_child(help)
+	_build_end_overlay(layer)
+
+func _build_end_overlay(layer: CanvasLayer) -> void:
+	end_overlay = ColorRect.new()
+	end_overlay.name = "TelaFinal"
+	end_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	end_overlay.color = Color(0.005, 0.012, 0.022, 0.88)
+	end_overlay.visible = false
+	end_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(end_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	end_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(460, 260)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.055, 0.08, 0.98)
+	panel_style.border_color = Color(0.08, 0.62, 0.82, 1.0)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(10)
+	panel_style.content_margin_left = 30
+	panel_style.content_margin_right = 30
+	panel_style.content_margin_top = 26
+	panel_style.content_margin_bottom = 26
+	panel.add_theme_stylebox_override("panel", panel_style)
+	center.add_child(panel)
+
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 16)
+	panel.add_child(content)
+
+	end_title = Label.new()
+	end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	end_title.add_theme_font_size_override("font_size", 30)
+	end_title.add_theme_color_override("font_color", Color(0.45, 0.88, 1.0))
+	content.add_child(end_title)
+
+	end_description = Label.new()
+	end_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	end_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	end_description.add_theme_font_size_override("font_size", 16)
+	end_description.add_theme_color_override("font_color", Color(0.78, 0.86, 0.92))
+	content.add_child(end_description)
+
+	var restart_button := Button.new()
+	restart_button.text = "JOGAR NOVAMENTE"
+	restart_button.custom_minimum_size = Vector2(0, 48)
+	restart_button.add_theme_font_size_override("font_size", 17)
+	restart_button.pressed.connect(func(): get_tree().reload_current_scene())
+	content.add_child(restart_button)
+
+	var quit_button := Button.new()
+	quit_button.text = "SAIR DO JOGO"
+	quit_button.custom_minimum_size = Vector2(0, 42)
+	quit_button.pressed.connect(func(): get_tree().quit())
+	content.add_child(quit_button)
+
+func _show_end_screen(victory: bool) -> void:
+	if end_screen_shown:
+		return
+	end_screen_shown = true
+	end_overlay.visible = true
+	if victory:
+		end_title.text = "MISSÃO CONCLUÍDA"
+		end_description.text = "O repetidor foi desativado. O sinal hostil caiu e a rota para o abrigo está liberada."
+	else:
+		end_title.text = "SINAL PERDIDO"
+		end_description.text = "A integridade do traje chegou a zero. Reinicie a operação para tentar novamente."
+	var player_node := get_node_or_null("RaviCosta")
+	if player_node:
+		player_node.set_physics_process(false)
+		player_node.set_process(false)
+	var enemy_node := get_node_or_null("SentinelaNEXUS")
+	if enemy_node:
+		enemy_node.set_physics_process(false)
+		enemy_node.set_process(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _process(delta: float) -> void:
 	contact_cooldown = maxf(0.0, contact_cooldown - delta)
@@ -183,7 +267,8 @@ func _process(delta: float) -> void:
 	health_label.text = "INTEGRIDADE: %d%%" % current_health
 	if current_health <= 0:
 		mission_failed = true
-		status_label.text = "RAVI FOI DESABILITADO — PRESSIONE R PARA REINICIAR."
+		status_label.text = "RAVI FOI DESABILITADO."
+		_show_end_screen(false)
 		return
 	if objective_complete:
 		status_label.text = "OBJETIVO CONCLUIDO — ROTA PARA O ABRIGO LIBERADA!"
@@ -195,7 +280,8 @@ func _process(delta: float) -> void:
 		health_label.text = "INTEGRIDADE: %d%%" % current_health
 		if current_health <= 0:
 			mission_failed = true
-			status_label.text = "RAVI FOI DESABILITADO — PRESSIONE R PARA REINICIAR."
+			status_label.text = "RAVI FOI DESABILITADO."
+			_show_end_screen(false)
 			return
 	var near_repeater := player_node.global_position.distance_to(Vector3(0, 0, -25)) < 4.0
 	if near_repeater:
@@ -205,6 +291,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("interact") and near_repeater:
 		objective_complete = true
 		status_label.text = "OBJETIVO CONCLUIDO — ROTA PARA O ABRIGO LIBERADA!"
+		_show_end_screen(true)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
