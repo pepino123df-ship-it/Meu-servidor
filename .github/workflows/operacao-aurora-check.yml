@@ -1,0 +1,33 @@
+name: Validar Operação Aurora
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "godot/OperacaoAurora/**"
+      - ".github/workflows/operacao-aurora-check.yml"
+  pull_request:
+    paths:
+      - "godot/OperacaoAurora/**"
+      - ".github/workflows/operacao-aurora-check.yml"
+  workflow_dispatch:
+
+jobs:
+  godot-check:
+    name: Importar e executar verificação headless
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar Godot 4
+        uses: firebelley/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Validar projeto e scripts
+        run: godot --headless --editor --path godot/OperacaoAurora --quit
+
+      - name: Executar cena principal em modo headless
+        run: godot --headless --path godot/OperacaoAurora --quit-after 10
