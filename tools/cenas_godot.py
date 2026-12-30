@@ -91,12 +91,7 @@ def criar_cena_3d_godot(repositorio, projeto_path, nome_cena, descricao, objetos
     if not isinstance(objetos, list) or len(objetos) > 80:
         raise ValueError("Envie uma lista com até 80 objetos.")
     scene_name = _identifier(nome_cena, "Nome da cena")
-    lines = [
-        '[gd_scene load_steps=1 format=3]',
-        '',
-        f'[node name="{scene_name}" type="Node3D"]',
-        f'metadata/description = {json.dumps(str(descricao or "")[:500], ensure_ascii=False)}',
-    ]
+    lines = []
     resources = []
     nodes = []
     for index, item in enumerate(objetos):
@@ -171,7 +166,10 @@ def criar_cena_3d_godot(repositorio, projeto_path, nome_cena, descricao, objetos
             'shadow_enabled = true',
             ''
         ])
-    content = "\n".join(lines[:3] + resources + lines[3:] + nodes).rstrip() + "\n"
+    subresource_count = sum(1 for line in resources if line.startswith("[sub_resource "))
+    header = [f'[gd_scene load_steps={1 + subresource_count} format=3]', '']
+    root = [f'[node name="{scene_name}" type="Node3D"]', f'metadata/description = {json.dumps(str(descricao or "")[:500], ensure_ascii=False)}', '']
+    content = "\n".join(header + resources + root + nodes).rstrip() + "\n"
     path = f"{project_path}/scenes/{scene_name}.tscn"
     url = f"{API}/repos/{repositorio}/contents/{urllib.parse.quote(path, safe='/')}"
     payload = {
