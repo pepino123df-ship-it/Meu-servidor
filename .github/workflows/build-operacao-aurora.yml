@@ -41,6 +41,11 @@ jobs:
           mkdir -p godot/OperacaoAurora/build
           godot --headless --path godot/OperacaoAurora --export-release "Linux/X11" build/OperacaoAurora.x86_64
 
+      - name: Exportar APK Android ARM64
+        run: |
+          mkdir -p godot/OperacaoAurora/build
+          godot --headless --path godot/OperacaoAurora --export-debug "Android" build/OperacaoAurora.apk
+
       - name: Empacotar build
         run: |
           cd godot/OperacaoAurora/build
@@ -49,6 +54,8 @@ jobs:
       - name: Publicar build como artefato
         uses: actions/upload-artifact@v4
         with:
-          name: OperacaoAurora-Linux-x86_64
-          path: godot/OperacaoAurora/build/OperacaoAurora-Linux-x86_64.tar.gz
+          name: OperacaoAurora-Builds
+          path: |
+            godot/OperacaoAurora/build/OperacaoAurora-Linux-x86_64.tar.gz
+            godot/OperacaoAurora/build/OperacaoAurora.apk
           retention-days: 14
