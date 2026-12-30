@@ -50,19 +50,11 @@ jobs:
           echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
           sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          mkdir -p godot/OperacaoAurora/build "$HOME/.config/godot"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          mkdir -p godot/OperacaoAurora/build
           keytool -genkeypair -noprompt -keystore godot/OperacaoAurora/build/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          EOF
-          echo "HOME=$HOME"
-          cat "$HOME/.config/godot/editor_settings-4.tres"
           test -x "$JAVA_HOME/bin/java"
           test -x "$ANDROID_HOME/platform-tools/adb"
-          godot --headless --editor --path godot/OperacaoAurora --quit
 
       - name: Exportar APK Android ARM64
         run: |
