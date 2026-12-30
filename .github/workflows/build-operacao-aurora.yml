@@ -39,7 +39,7 @@ jobs:
       - name: Exportar executável Linux
         run: |
           mkdir -p godot/OperacaoAurora/build
-          godot --headless --path godot/OperacaoAurora --export-release "Linux/X11" godot/OperacaoAurora/build/OperacaoAurora.x86_64
+          godot --headless --path godot/OperacaoAurora --export-release "Linux/X11" build/OperacaoAurora.x86_64
 
       - name: Empacotar build
         run: |
