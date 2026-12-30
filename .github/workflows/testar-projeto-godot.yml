@@ -1,0 +1,59 @@
+name: Testar projeto Godot
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_path:
+        description: "Pasta do projeto que contém project.godot"
+        required: true
+        default: "godot/OperacaoAurora"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  godot-tests:
+    name: Importar e executar testes headless
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Validar caminho do projeto
+        env:
+          PROJECT_PATH: ${{ inputs.project_path }}
+        run: |
+          if [[ "$PROJECT_PATH" == /* || "$PROJECT_PATH" == *".."* || ! -f "$PROJECT_PATH/project.godot" ]]; then
+            echo "Caminho inválido: informe uma pasta do repositório que contenha project.godot."
+            exit 1
+          fi
+          echo "PROJECT_PATH=$PROJECT_PATH" >> "$GITHUB_ENV"
+
+      - name: Instalar Godot 4.3
+        uses: firebelley/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Importar recursos e validar projeto
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p test-logs
+          godot --headless --editor --path "$PROJECT_PATH" --quit 2>&1 | tee test-logs/import.log
+
+      - name: Executar cena principal em modo headless
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path "$PROJECT_PATH" --quit-after 120 2>&1 | tee test-logs/runtime.log
+
+      - name: Publicar logs dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-test-logs
+          path: test-logs/
+          if-no-files-found: warn
+          retention-days: 14
