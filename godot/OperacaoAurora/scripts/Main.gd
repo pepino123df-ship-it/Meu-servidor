@@ -98,44 +98,80 @@ func _build_sentinel() -> void:
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	layer.name = "InterfaceOperacao"
 	add_child(layer)
-	var hud_back := ColorRect.new()
-	hud_back.position = Vector2(12, 12)
-	hud_back.size = Vector2(820, 124)
-	hud_back.color = Color(0.015, 0.035, 0.06, 0.78)
-	layer.add_child(hud_back)
+
+	var top_panel := ColorRect.new()
+	top_panel.position = Vector2(18, 18)
+	top_panel.size = Vector2(690, 132)
+	top_panel.color = Color(0.012, 0.025, 0.04, 0.88)
+	layer.add_child(top_panel)
+
+	var accent := ColorRect.new()
+	accent.position = Vector2(18, 18)
+	accent.size = Vector2(4, 132)
+	accent.color = Color(0.12, 0.72, 0.95, 1.0)
+	layer.add_child(accent)
+
 	hud = Label.new()
-	hud.position = Vector2(24, 20)
-	hud.add_theme_font_size_override("font_size", 22)
-	hud.add_theme_color_override("font_color", Color(0.35, 0.88, 1.0))
+	hud.position = Vector2(36, 26)
+	hud.add_theme_font_size_override("font_size", 25)
+	hud.add_theme_color_override("font_color", Color(0.78, 0.91, 0.98))
 	hud.add_theme_constant_override("outline_size", 2)
-	hud.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.04, 1.0))
-	hud.text = "OPERACAO AURORA  |  DISTRITO AURORA"
+	hud.add_theme_color_override("font_outline_color", Color(0.0, 0.015, 0.03, 1.0))
+	hud.text = "OPERAÇÃO AURORA  /  SETOR 07"
 	layer.add_child(hud)
+
+	var mission_tag := Label.new()
+	mission_tag.position = Vector2(38, 63)
+	mission_tag.add_theme_font_size_override("font_size", 12)
+	mission_tag.add_theme_color_override("font_color", Color(0.25, 0.72, 0.9))
+	mission_tag.text = "PROTOCOLO DE CAMPO     •     MISSÃO PRINCIPAL"
+	layer.add_child(mission_tag)
+
 	status_label = Label.new()
-	status_label.position = Vector2(24, 58)
-	status_label.add_theme_font_size_override("font_size", 17)
-	status_label.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
-	status_label.text = "Objetivo: alcance o repetidor azul. Pressione E para desativar."
+	status_label.position = Vector2(36, 83)
+	status_label.add_theme_font_size_override("font_size", 16)
+	status_label.add_theme_color_override("font_color", Color(0.91, 0.95, 0.98))
+	status_label.text = "OBJETIVO: LOCALIZE O REPETIDOR DE SINAL."
 	layer.add_child(status_label)
+
 	health_label = Label.new()
-	health_label.position = Vector2(24, 88)
-	health_label.add_theme_font_size_override("font_size", 17)
-	health_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.72))
-	health_label.text = "INTEGRIDADE: 100%"
+	health_label.position = Vector2(36, 116)
+	health_label.add_theme_font_size_override("font_size", 14)
+	health_label.add_theme_color_override("font_color", Color(0.35, 0.9, 0.72))
+	health_label.text = "INTEGRIDADE DO TRAJE  100%"
 	layer.add_child(health_label)
-	var help := Label.new()
+
+	var reticle_h := ColorRect.new()
+	reticle_h.size = Vector2(18, 2)
+	reticle_h.position = Vector2(631, 359)
+	reticle_h.color = Color(0.65, 0.9, 1.0, 0.8)
+	layer.add_child(reticle_h)
+	var reticle_v := ColorRect.new()
+	reticle_v.size = Vector2(2, 18)
+	reticle_v.position = Vector2(639, 351)
+	reticle_v.color = Color(0.65, 0.9, 1.0, 0.8)
+	layer.add_child(reticle_v)
+
 	var help_back := ColorRect.new()
-	help_back.position = Vector2(12, 650)
-	help_back.size = Vector2(1100, 48)
-	help_back.color = Color(0.015, 0.035, 0.06, 0.72)
+	help_back.position = Vector2(18, 650)
+	help_back.size = Vector2(850, 48)
+	help_back.color = Color(0.012, 0.025, 0.04, 0.82)
 	layer.add_child(help_back)
-	help.position = Vector2(24, 660)
-	help.add_theme_font_size_override("font_size", 15)
+	var help_accent := ColorRect.new()
+	help_accent.position = Vector2(18, 650)
+	help_accent.size = Vector2(4, 48)
+	help_accent.color = Color(0.12, 0.72, 0.95, 1.0)
+	layer.add_child(help_accent)
+	var help := Label.new()
+	help.position = Vector2(32, 663)
+	help.add_theme_font_size_override("font_size", 14)
+	help.add_theme_color_override("font_color", Color(0.74, 0.83, 0.9))
 	if DisplayServer.is_touchscreen_available() or OS.has_feature("mobile"):
-		help.text = "CELULAR: use os botoes na tela para mover, esquivar, EMP e interagir. Arraste o lado direito para olhar."
+		help.text = "TOQUE: controles de movimento  |  ARRASTE: câmera  |  EMP: pulso de curto alcance"
 	else:
-		help.text = "WASD: mover  |  Mouse: olhar  |  ESPACO: esquiva  |  CLIQUE: EMP  |  E: interagir  |  R: reiniciar"
+		help.text = "WASD MOVER   •   MOUSE OLHAR   •   ESPAÇO ESQUIVA   •   CLIQUE EMP   •   E INTERAGIR"
 	layer.add_child(help)
 
 func _process(delta: float) -> void:
