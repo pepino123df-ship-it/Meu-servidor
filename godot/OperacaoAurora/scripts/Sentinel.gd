@@ -15,6 +15,7 @@ var armor_material: StandardMaterial3D
 var dark_material: StandardMaterial3D
 var optic_material: StandardMaterial3D
 var core_material: StandardMaterial3D
+var emp_overlay: StandardMaterial3D
 
 func _ready() -> void:
 	patrol_origin = global_position
@@ -108,8 +109,16 @@ func _build_robot_visual() -> void:
 func _set_visual_emp(active: bool) -> void:
 	if not visual_root:
 		return
-	var tint := Color(0.18, 0.62, 0.82) if active else Color.WHITE
-	visual_root.modulate = tint
+	if active and emp_overlay == null:
+		emp_overlay = StandardMaterial3D.new()
+		emp_overlay.albedo_color = Color(0.12, 0.52, 0.72, 0.58)
+		emp_overlay.emission_enabled = true
+		emp_overlay.emission = Color(0.02, 0.32, 0.65)
+		emp_overlay.emission_energy_multiplier = 1.8
+		emp_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for node in visual_root.find_children("*", "GeometryInstance3D", true, false):
+		var geometry := node as GeometryInstance3D
+		geometry.material_overlay = emp_overlay if active else null
 
 func disable_temporarily(seconds: float) -> void:
 	disabled_timer = seconds
