@@ -84,6 +84,7 @@ func _capsule(parent: Node3D, position: Vector3, radius: float, height: float, m
 func _build_character_visual() -> void:
 	visual_root = Node3D.new()
 	visual_root.name = "Ravi_Operador"
+	visual_root.rotation.y = PI
 	add_child(visual_root)
 
 	suit_material = _mat(Color(0.19, 0.24, 0.29), 0.18, 0.62)
