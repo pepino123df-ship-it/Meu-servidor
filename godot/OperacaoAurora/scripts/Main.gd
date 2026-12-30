@@ -341,7 +341,7 @@ func _build_distant_skyline() -> void:
 	for side in [-1.0, 1.0]:
 		for index in range(7):
 			var height := 13.0 + float((index * 7) % 5) * 4.0
-			var x := side * (25.0 + float(index % 3) * 4.0)
+			var x: float = float(side) * (25.0 + float(index % 3) * 4.0)
 			var z := -42.0 - float(index) * 7.0
 			_make_visual_box("Silhueta_cidade_%d_%d" % [int(side), index], Vector3(x, height * 0.5, z), Vector3(5.0, height, 5.0), skyline_mat)
 			for floor_index in range(int(height / 3.0)):
