@@ -34,6 +34,8 @@ from tools.avaliacao_jogos import submeter_jogo_ao_conselho as _submeter_jogo_ao
 from tools.provedores_ia import status_provedores_ia as _status_provedores_ia
 from tools.arquivos_jogo import enviar_pasta_para_jogo as _enviar_pasta_para_jogo, baixar_pasta_do_jogo as _baixar_pasta_do_jogo
 from tools.builds import iniciar_build as _iniciar_build, listar_builds as _listar_builds, consultar_build as _consultar_build, listar_artifacts_build as _listar_artifacts_build, baixar_artifact_build as _baixar_artifact_build, cancelar_build as _cancelar_build
+from tools.cenas_godot import criar_cena_3d_godot as _criar_cena_3d_godot
+from tools.testes_jogo import executar_testes_jogo as _executar_testes_jogo, consultar_testes_jogo as _consultar_testes_jogo
 
 security = TransportSecuritySettings(allowed_hosts=["meu-servidor-4.onrender.com", "meu-servidor-4.onrender.com:*"])
 mcp = FastMCP("MCP Universal de Jogos", stateless_http=True, json_response=True, transport_security=security)
@@ -303,6 +305,24 @@ def baixar_artifact_build(repositorio: str, artifact_id: int) -> dict:
 def cancelar_build(repositorio: str, run_id: int) -> dict:
     """Solicita o cancelamento de uma compilação em andamento."""
     return _cancelar_build(repositorio, run_id)
+
+
+@mcp.tool()
+def executar_testes_jogo(repositorio: str, projeto_path: str, branch: str = "main") -> dict:
+    """Executa testes automáticos de importação e runtime headless de um projeto Godot no GitHub Actions."""
+    return _executar_testes_jogo(repositorio, projeto_path, branch)
+
+
+@mcp.tool()
+def consultar_testes_jogo(repositorio: str, run_id: int) -> dict:
+    """Consulta o resultado, as etapas e os logs disponíveis dos testes automáticos Godot."""
+    return _consultar_testes_jogo(repositorio, run_id)
+
+
+@mcp.tool()
+def criar_cena_3d_godot(repositorio: str, projeto_path: str, nome_cena: str, descricao: str, objetos: list[dict], branch: str = "main") -> dict:
+    """Gera uma cena 3D Godot 4 com malhas primitivas, câmera e iluminação e grava o .tscn no GitHub."""
+    return _criar_cena_3d_godot(repositorio, projeto_path, nome_cena, descricao, objetos, branch)
 
 
 async def transmitir_tela(websocket):
