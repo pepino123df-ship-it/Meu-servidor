@@ -28,6 +28,8 @@ TRADUCOES = {
     "cidade": "city",
     "cidades": "cities",
     "aldeia": "village",
+    "vila": "village",
+    "vilas": "villages",
     "aldeias": "villages",
     "masmorra": "dungeon",
     "masmorras": "dungeons",
@@ -56,6 +58,9 @@ TRADUCOES = {
     "exterior": "exterior",
     "exteriores": "exteriors",
     "fantasia": "fantasy",
+    "de": "",
+    "em": "",
+    "para": "",
     "futurista": "futuristic",
     "futuristas": "futuristic",
     "espaco": "space",
@@ -77,6 +82,17 @@ def _consulta_alternativa(consulta: str) -> str:
         consulta,
         flags=re.UNICODE,
     )
+
+
+# Alternativas determinísticas para expressões comuns que falham na tradução literal.
+ALTERNATIVAS_CONSULTA = {
+    "personagens de fantasia": ["fantasy characters", "fantasy character art"],
+    "personagem de fantasia": ["fantasy character", "fantasy character art"],
+    "floresta medieval": ["medieval forest", "forest", "woodland"],
+    "cenário de vila medieval": ["medieval village", "medieval town", "historic village"],
+    "cenario de vila medieval": ["medieval village", "medieval town", "historic village"],
+    "vila medieval": ["medieval village", "medieval town"],
+}
 
 
 def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: int = 12) -> dict:
@@ -103,12 +119,14 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
         "textura": "texture material",
     }
     termo_original = consulta if categoria == "all" else f"{consulta} {termos[categoria]}"
-    termo_traduzido = _consulta_alternativa(consulta)
+    termo_traduzido = " ".join(_consulta_alternativa(consulta).split())
     if categoria != "all":
-        termo_traduzido = f"{termo_traduzido} {termos[categoria]}"
+        termo_traduzido = f"{termo_traduzido} {termos[categoria]}".strip()
     consultas = [termo_original]
-    if termo_traduzido.casefold() != termo_original.casefold():
-        consultas.append(termo_traduzido)
+    for alternativa in [termo_traduzido, *ALTERNATIVAS_CONSULTA.get(_chave_traducao(consulta), [])]:
+        alternativa = " ".join(alternativa.split())
+        if alternativa and alternativa.casefold() not in {item.casefold() for item in consultas}:
+            consultas.append(alternativa)
 
     payload = {}
     termo_usado = termo_original
@@ -154,6 +172,9 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
         if not info_list:
             continue
         info = info_list[0]
+        mime = str(info.get("mime", ""))
+        if mime and not mime.startswith("image/"):
+            continue
         meta = info.get("extmetadata") or {}
 
         def plain(key):
@@ -165,8 +186,11 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
         origem = info.get("descriptionurl")
         if not thumb or not origem:
             continue
+        titulo = str(page.get("title", "")).removeprefix("File:")
+        if any(item["titulo"].casefold() == titulo.casefold() for item in resultados):
+            continue
         resultados.append({
-            "titulo": str(page.get("title", "")).removeprefix("File:"),
+            "titulo": titulo,
             "miniatura_url": thumb,
             "imagem_url": info.get("url"),
             "pagina_origem": origem,
