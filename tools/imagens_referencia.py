@@ -14,8 +14,8 @@ from urllib.error import HTTPError, URLError
 
 API = "https://commons.wikimedia.org/w/api.php"
 
-# Serializa chamadas do mesmo processo para evitar rajadas contra o Commons.
-# O intervalo também vale entre consultas alternativas e chamadas concorrentes.
+# Serializa chamadas no processo e mantém até dez requisições por minuto.
+# O bloqueio não coordena instâncias diferentes do serviço.
 _LIMITE_LOCK = threading.Lock()
 _ULTIMA_CHAMADA = 0.0
 _PROXIMA_CHAMADA_PERMITIDA = 0.0
@@ -244,7 +244,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
     # Uma única consulta com OR evita uma sequência de chamadas para cada
     # variação de termos quando a primeira busca não encontra arquivos.
     if len(consultas) > 1:
-        expressao = " OR ".join(f'"{item.replace(chr(34), "")}"' for item in consultas)
+        expressao = " OR ".join('"' + item.replace('"', '') + '"' for item in consultas)
         consultas = [expressao]
 
     payload = {}
@@ -272,8 +272,8 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                     "Accept": "application/json",
                 },
             )
-            # O Commons pode responder HTTP 429 durante rajadas de consultas.
-            # Faz apenas uma repetição curta e respeita Retry-After quando viável.
+            # O Commons pode responder HTTP 429 mesmo com chamadas espaçadas.
+            # Faz no máximo uma repetição e respeita Retry-After quando viável.
             for tentativa in range(2):
                 try:
                     with _urlopen_com_limite(request, timeout=25) as response:
