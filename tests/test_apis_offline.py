@@ -41,6 +41,34 @@ class TestFreeProviderAPI(unittest.TestCase):
         self.assertEqual(sent["model"], "GLM-4.7-Flash")
         self.assertEqual(sent["messages"][0]["content"], "contexto")
 
+    @patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}, clear=False)
+    @patch("tools.consultar_ia_gratuita.urlopen")
+    def test_openrouter_uses_only_free_router(self, mocked_urlopen):
+        mocked_urlopen.return_value = FakeResponse({
+            "choices": [{"message": {"content": "resposta simulada"}}]
+        })
+        result = consultar_ia_gratuita("openrouter", "teste")
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["modelo"], "openrouter/free")
+        request = mocked_urlopen.call_args.args[0]
+        sent = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(sent["model"], "openrouter/free")
+        self.assertNotIn("models", sent)
+        self.assertEqual(request.full_url, "https://openrouter.ai/api/v1/chat/completions")
+
+    @patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}, clear=False)
+    @patch("tools.consultar_ia_gratuita.urlopen")
+    def test_openrouter_rate_limit_does_not_fallback(self, mocked_urlopen):
+        mocked_urlopen.side_effect = HTTPError(
+            "https://openrouter.ai/api/v1/chat/completions",
+            429, "rate limited", {}, io.BytesIO(b"{}")
+        )
+        result = consultar_ia_gratuita("openrouter", "teste")
+        self.assertFalse(result["sucesso"])
+        self.assertEqual(result["http_status"], 429)
+        self.assertIn("Nenhum fallback", result["erro"])
+        self.assertEqual(mocked_urlopen.call_count, 1)
+
     @patch.dict(os.environ, {}, clear=True)
     @patch("tools.consultar_ia_gratuita.urlopen")
     def test_missing_key_does_not_send_request(self, mocked_urlopen):
@@ -114,6 +142,20 @@ class TestAgentRouting(unittest.TestCase):
         self.assertFalse(result["fallback_tentado"])
         fake_call.assert_called_once()
         self.assertEqual(fake_call.call_args.kwargs["provedor"], "zai")
+
+    def test_openrouter_is_available_in_agent_selector(self):
+        from tools.agentes import PROMPTS_ESPECIALISTAS
+
+        agent_id = next(iter(PROMPTS_ESPECIALISTAS))
+        fake_call = MagicMock(return_value={"sucesso": True, "resposta": "simulada"})
+        result = executar_agente_com_provedor(
+            agent_id, "openrouter", {"tarefa": "teste"},
+            {"consultar_ia_gratuita": fake_call},
+        )
+        self.assertEqual(result["provedor_escolhido"], "openrouter")
+        self.assertFalse(result["fallback_tentado"])
+        fake_call.assert_called_once()
+        self.assertEqual(fake_call.call_args.kwargs["provedor"], "openrouter")
 
     def test_invalid_provider_is_rejected_without_call(self):
         fake_call = MagicMock()
