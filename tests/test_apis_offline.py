@@ -230,5 +230,36 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(result["total"], 0)
 
 
-if __name__ == "__main__":
+
+    @patch("tools.imagens_referencia.urlopen")
+    def test_portuguese_query_retries_with_english_terms(self, mocked_urlopen):
+        empty = FakeResponse({"query": {"pages": []}})
+        found = FakeResponse({"query": {"pages": [{
+            "title": "File:Medieval castle.jpg",
+            "imageinfo": [{
+                "thumburl": "https://upload.wikimedia.org/thumb.jpg",
+                "url": "https://upload.wikimedia.org/full.jpg",
+                "descriptionurl": "https://commons.wikimedia.org/wiki/File:Medieval_castle.jpg",
+                "extmetadata": {"LicenseShortName": {"value": "CC0"}},
+            }],
+        }]}})
+        mocked_urlopen.side_effect = [empty, found]
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("castelo medieval", "all", 5)
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["consulta"], "castle medieval")
+        self.assertEqual(mocked_urlopen.call_count, 2)
+        first_request = mocked_urlopen.call_args_list[0].args[0]
+        second_request = mocked_urlopen.call_args_list[1].args[0]
+        self.assertIn("castelo+medieval", first_request.full_url)
+        self.assertIn("castle+medieval", second_request.full_url)
+
+    def test_query_translation_keeps_unknown_words(self):
+        from tools.imagens_referencia import _consulta_alternativa
+        self.assertEqual(
+            _consulta_alternativa("castelo medieval em Eldoria"),
+            "castle medieval em Eldoria",
+        )
+\nif __name__ == "__main__":
     unittest.main()
