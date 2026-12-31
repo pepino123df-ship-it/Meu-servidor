@@ -161,7 +161,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                 "gsrlimit": limite,
                 "gsrwhat": "text",
                 "prop": "imageinfo",
-                "iiprop": "url|extmetadata",
+                "iiprop": "url|mime|extmetadata",
                 "iiurlwidth": 640,
             }
             request = Request(
