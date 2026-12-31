@@ -88,7 +88,6 @@ def executar_agente_com_provedor(
                 resultado = ferramenta(
                     prompt=tarefa.strip(),
                     contexto=contexto,
-                    modelo=entrada.get("modelo", ""),
                 )
             else:
                 ferramenta = ferramentas.get("consultar_ia_gratuita")
