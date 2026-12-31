@@ -373,12 +373,43 @@ class TestPublicSearchTools(unittest.TestCase):
         result = pesquisar_imagens_referencia("personagens de fantasia", "all", 5)
         self.assertTrue(result["sucesso"])
         self.assertEqual(result["total"], 1)
-        self.assertEqual(result["consulta"], "fantasy characters")
+        self.assertEqual(result["consulta"], "fantasy character concept art")
         request_url = mocked_urlopen.call_args.args[0].full_url
         self.assertIn("iiprop=url%7Cmime%7Cextmetadata", request_url)
         self.assertEqual(mocked_urlopen.call_count, 1)
         first_request = mocked_urlopen.call_args_list[0].args[0]
-        self.assertIn("fantasy+characters", first_request.full_url)
+        self.assertIn("fantasy+character+concept+art", first_request.full_url)
+
+    @patch("tools.imagens_referencia.time.sleep")
+    @patch("tools.imagens_referencia.urlopen")
+    def test_visual_search_uses_specific_environment_terms(self, mocked_urlopen, mocked_sleep):
+        mocked_urlopen.return_value = FakeResponse({"query": {"pages": []}})
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("floresta medieval", "all", 5)
+        self.assertTrue(result["sucesso"])
+        requested = [
+            call.args[0].full_url
+            for call in mocked_urlopen.call_args_list
+        ]
+        self.assertIn("medieval+forest+environment", requested[0])
+        self.assertNotIn("gsrsearch=forest", requested[0])
+        self.assertNotIn("gsrsearch=woodland", requested[0])
+        self.assertGreaterEqual(len(requested), 2)
+        self.assertIn("medieval+woodland+landscape", requested[1])
+
+    @patch("tools.imagens_referencia.time.sleep")
+    @patch("tools.imagens_referencia.urlopen")
+    def test_character_search_prioritizes_concept_art_terms(self, mocked_urlopen, mocked_sleep):
+        mocked_urlopen.return_value = FakeResponse({"query": {"pages": []}})
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("personagens de fantasia", "all", 5)
+        self.assertTrue(result["sucesso"])
+        requested = [
+            call.args[0].full_url
+            for call in mocked_urlopen.call_args_list
+        ]
+        self.assertIn("fantasy+character+concept+art", requested[0])
+        self.assertIn("fantasy+character+design", requested[1])
 
     @patch("tools.imagens_referencia.urlopen")
     def test_visual_search_discards_non_image_files(self, mocked_urlopen):
