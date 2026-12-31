@@ -64,12 +64,7 @@ def executar_agente_com_provedor(
     entrada: dict[str, Any],
     ferramentas: dict[str, Callable[..., Any]],
 ) -> dict[str, Any]:
-    """Executa um especialista de IA usando somente o provedor explicitamente escolhido."""
-    if agente_id not in PROMPTS_ESPECIALISTAS:
-        return {
-            "erro": "Agente sem suporte ao seletor de provedor.",
-            "agentes_disponiveis": sorted(PROMPTS_ESPECIALISTAS),
-        }
+    """Roteia todos os agentes: IA usa o provedor escolhido; agentes operacionais preservam sua ferramenta nativa."""
     if provedor not in PROVEDORES_POR_AGENTE:
         return {
             "erro": "Provedor invalido. Escolha gemini, zai, kilo ou vaaya.",
@@ -78,42 +73,85 @@ def executar_agente_com_provedor(
     if not isinstance(entrada, dict):
         return {"erro": "A entrada deve ser um objeto com os parametros da tarefa."}
 
-    tarefa = entrada.get("tarefa") or entrada.get("prompt") or entrada.get("consulta")
-    if not isinstance(tarefa, str) or not tarefa.strip():
-        return {"erro": "Informe 'tarefa', 'prompt' ou 'consulta' para o agente."}
+    # Especialistas baseados em prompt usam exclusivamente o provedor escolhido.
+    if agente_id in PROMPTS_ESPECIALISTAS:
+        tarefa = entrada.get("tarefa") or entrada.get("prompt") or entrada.get("consulta")
+        if not isinstance(tarefa, str) or not tarefa.strip():
+            return {"erro": "Informe 'tarefa', 'prompt' ou 'consulta' para o agente."}
 
-    contexto = PROMPTS_ESPECIALISTAS[agente_id]
-    try:
-        if provedor == "gemini":
-            ferramenta = ferramentas.get("consultar_gemini")
-            if ferramenta is None:
-                return {"erro": "A integracao Gemini nao esta disponivel."}
-            resultado = ferramenta(
-                prompt=tarefa.strip(),
-                contexto=contexto,
-                modelo=entrada.get("modelo", ""),
-            )
-        else:
-            ferramenta = ferramentas.get("consultar_ia_gratuita")
-            if ferramenta is None:
-                return {"erro": "A integracao de provedores gratuitos nao esta disponivel."}
-            resultado = ferramenta(
-                provedor=provedor,
-                prompt=tarefa.strip(),
-                contexto=contexto,
-            )
-    except Exception as exc:
+        contexto = PROMPTS_ESPECIALISTAS[agente_id]
+        try:
+            if provedor == "gemini":
+                ferramenta = ferramentas.get("consultar_gemini")
+                if ferramenta is None:
+                    return {"erro": "A integracao Gemini nao esta disponivel."}
+                resultado = ferramenta(
+                    prompt=tarefa.strip(),
+                    contexto=contexto,
+                    modelo=entrada.get("modelo", ""),
+                )
+            else:
+                ferramenta = ferramentas.get("consultar_ia_gratuita")
+                if ferramenta is None:
+                    return {"erro": "A integracao de provedores gratuitos nao esta disponivel."}
+                resultado = ferramenta(
+                    provedor=provedor,
+                    prompt=tarefa.strip(),
+                    contexto=contexto,
+                )
+        except Exception as exc:
+            return {
+                "erro": "A execucao do agente IA falhou.",
+                "provedor_escolhido": provedor,
+                "detalhe": str(exc),
+                "fallback_tentado": False,
+            }
+
+        sucesso = resultado.get("sucesso", True) if isinstance(resultado, dict) else True
         return {
-            "erro": "A execucao do agente IA falhou.",
+            "agente": agente_id,
+            "tipo_execucao": "especialista_ia",
             "provedor_escolhido": provedor,
-            "detalhe": str(exc),
+            "resultado": resultado,
+            "status": "concluido" if sucesso else "falhou",
             "fallback_tentado": False,
         }
 
+    # Agentes operacionais continuam usando suas ferramentas nativas.
+    ferramenta_nome = AGENTE_FERRAMENTA.get(agente_id)
+    if ferramenta_nome is None:
+        return {
+            "erro": "Agente sem rota de execucao. O coordenador-chefe apenas distribui tarefas.",
+            "agentes_com_rota": sorted(set(PROMPTS_ESPECIALISTAS) | set(AGENTE_FERRAMENTA)),
+        }
+    ferramenta = ferramentas.get(ferramenta_nome)
+    if ferramenta is None:
+        return {
+            "erro": f"A ferramenta nativa {ferramenta_nome} nao esta disponivel no servidor.",
+            "agente": agente_id,
+        }
+    try:
+        resultado = ferramenta(**entrada)
+    except TypeError as exc:
+        return {
+            "erro": "Parametros invalidos para a ferramenta nativa do agente.",
+            "detalhe": str(exc),
+            "ferramenta_esperada": ferramenta_nome,
+        }
+    except Exception as exc:
+        return {
+            "erro": "A execucao da ferramenta nativa falhou.",
+            "detalhe": str(exc),
+            "ferramenta_executada": ferramenta_nome,
+        }
     sucesso = resultado.get("sucesso", True) if isinstance(resultado, dict) else True
     return {
         "agente": agente_id,
+        "tipo_execucao": "ferramenta_nativa",
+        "ferramenta_executada": ferramenta_nome,
         "provedor_escolhido": provedor,
+        "provedor_aplicado": False,
+        "motivo": "Este agente executa uma ferramenta propria, sem chamada de modelo de IA.",
         "resultado": resultado,
         "status": "concluido" if sucesso else "falhou",
         "fallback_tentado": False,
