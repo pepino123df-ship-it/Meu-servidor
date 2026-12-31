@@ -272,8 +272,7 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(result["resultados"][0]["licenca"], "CC BY-SA 4.0")
         request = mocked_urlopen.call_args.args[0]
         self.assertIn("gsrnamespace=6", request.full_url)
-        self.assertIn("gsrwhat=title", request.full_url)
-        self.assertNotIn("gsrwhat=text", request.full_url)
+        self.assertIn("gsrwhat=title%7Ctext", request.full_url)
         self.assertNotIn("filetype%3Abitmap", request.full_url)
 
     @patch("tools.imagens_referencia.urlopen")
