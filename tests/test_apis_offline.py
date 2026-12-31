@@ -272,6 +272,8 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(result["resultados"][0]["licenca"], "CC BY-SA 4.0")
         request = mocked_urlopen.call_args.args[0]
         self.assertIn("gsrnamespace=6", request.full_url)
+        self.assertIn("gsrwhat=title", request.full_url)
+        self.assertNotIn("gsrwhat=text", request.full_url)
         self.assertNotIn("filetype%3Abitmap", request.full_url)
 
     @patch("tools.imagens_referencia.urlopen")
@@ -347,6 +349,13 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(mocked_urlopen.call_count, 2)
         self.assertEqual(mocked_sleep.call_count, 1)
         self.assertGreaterEqual(mocked_sleep.call_args_list[0].args[0], 1.0)
+
+    def test_query_translation_removes_portuguese_connectors(self):
+        from tools.imagens_referencia import _consulta_alternativa
+        self.assertEqual(
+            " ".join(_consulta_alternativa("personagens de fantasia").split()),
+            "characters fantasy",
+        )
 
     def test_query_translation_keeps_unknown_words(self):
         from tools.imagens_referencia import _consulta_alternativa
