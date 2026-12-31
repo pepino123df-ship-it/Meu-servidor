@@ -19,7 +19,7 @@ API = "https://commons.wikimedia.org/w/api.php"
 _LIMITE_LOCK = threading.Lock()
 _ULTIMA_CHAMADA = 0.0
 _PROXIMA_CHAMADA_PERMITIDA = 0.0
-_INTERVALO_MINIMO = 2.0
+_INTERVALO_MINIMO = 6.0
 _CACHE_LOCK = threading.Lock()
 _CACHE_RESULTADOS = OrderedDict()
 _CACHE_MAX_ITENS = 256
@@ -53,7 +53,8 @@ def _cache_guardar(chave, resultado):
 def _registrar_bloqueio(retry_after):
     """Aplica uma pausa global no processo após resposta 429/503."""
     global _PROXIMA_CHAMADA_PERMITIDA
-    segundos = 1.1
+    # Sem Retry-After, aguarda pelo menos cinco segundos antes de repetir.
+    segundos = 5.0
     if retry_after:
         try:
             segundos = max(segundos, float(retry_after))
@@ -240,6 +241,11 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
         alternativa = " ".join(alternativa.split())
         if alternativa and alternativa.casefold() not in {item.casefold() for item in consultas}:
             consultas.append(alternativa)
+    # Uma única consulta com OR evita uma sequência de chamadas para cada
+    # variação de termos quando a primeira busca não encontra arquivos.
+    if len(consultas) > 1:
+        expressao = " OR ".join(f'"{item.replace(chr(34), "")}"' for item in consultas)
+        consultas = [expressao]
 
     payload = {}
     termo_usado = termo_original
@@ -254,6 +260,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                 "gsrnamespace": 6,
                 "gsrlimit": limite,
                 "gsrwhat": "title|text",
+                "maxlag": 5,
                 "prop": "imageinfo",
                 "iiprop": "url|mime|extmetadata",
                 "iiurlwidth": 640,
@@ -261,7 +268,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
             request = Request(
                 API + "?" + urlencode(params),
                 headers={
-                    "User-Agent": "MCPUniversalJogos/1.1 (Wikimedia Commons reference search)",
+                    "User-Agent": "MCPUniversalJogos/1.2 (https://github.com/pepino123df-ship-it/Meu-servidor)",
                     "Accept": "application/json",
                 },
             )
