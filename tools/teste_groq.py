@@ -118,27 +118,44 @@ def consultar_modelos_groq() -> dict:
             "mensagem": "A chave conseguiu consultar o catálogo de modelos.",
         }
     except HTTPError as exc:
-        detalhe = ""
+        # Captura somente metadados e uma amostra curta do corpo; nunca retorna Authorization.
         try:
-            body = json.loads(exc.read(8192).decode("utf-8"))
-            error = body.get("error", {}) if isinstance(body, dict) else {}
-            if isinstance(error, dict):
-                partes = [
-                    str(value) for value in (
-                        error.get("message"), error.get("code"), error.get("type")
-                    ) if value
-                ]
-                detalhe = "; ".join(partes)[:600]
-            if api_key:
-                detalhe = detalhe.replace(api_key, "[oculto]")
-        except (ValueError, UnicodeDecodeError, AttributeError):
+            raw_body = exc.read(8192).decode("utf-8", errors="replace")
+        except Exception:
+            raw_body = ""
+        try:
+            parsed = json.loads(raw_body) if raw_body else {}
+        except ValueError:
+            parsed = {}
+        error = parsed.get("error", {}) if isinstance(parsed, dict) else {}
+        if isinstance(error, dict):
+            partes = [
+                str(value) for value in (
+                    error.get("message"), error.get("code"), error.get("type")
+                ) if value
+            ]
+            detalhe = "; ".join(partes)
+        else:
             detalhe = ""
-        return {
+        amostra = detalhe or " ".join(raw_body.split())
+        # Remove credenciais e reduz o texto para evitar exposição acidental.
+        amostra = amostra.replace(api_key, "[oculto]") if api_key else amostra
+        import re
+        amostra = re.sub(r"(?i)Bearer\\s+[A-Za-z0-9._~-]+", "Bearer [oculto]", amostra)
+        amostra = re.sub(r"gsk_[A-Za-z0-9_-]+", "[chave ocultada]", amostra)
+        amostra = re.sub(r"<[^>]*>", " ", amostra)
+        amostra = " ".join(amostra.split())[:500]
+        headers = exc.headers or {}
+        diagnostico = {
             "sucesso": False,
             "provedor": "Groq",
             "codigo_http": exc.code,
-            "erro": detalhe or "A Groq recusou a consulta e não forneceu detalhe legível.",
+            "erro": amostra or "Resposta HTTP sem corpo legível.",
+            "content_type": headers.get("Content-Type"),
+            "servidor": headers.get("Server"),
+            "request_id": headers.get("x-request-id") or headers.get("cf-ray"),
         }
+        return {key: value for key, value in diagnostico.items() if value}
     except (TimeoutError, URLError):
         return {
             "sucesso": False,
