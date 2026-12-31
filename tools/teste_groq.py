@@ -85,3 +85,70 @@ def testar_groq() -> dict:
             "provedor": "Groq",
             "erro": "A resposta da Groq veio em formato inesperado.",
         }
+
+def consultar_modelos_groq() -> dict:
+    """Consulta GET /models para diagnosticar autenticação e acesso à API Groq."""
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
+    base_url = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").strip().rstrip("/")
+
+    if not api_key:
+        return {"sucesso": False, "erro": "GROQ_API_KEY não está configurada."}
+    if not base_url.startswith("https://"):
+        return {"sucesso": False, "erro": "A URL da API deve usar HTTPS."}
+
+    request = Request(
+        base_url + "/models",
+        headers={"Authorization": "Bearer " + api_key, "Accept": "application/json"},
+        method="GET",
+    )
+    try:
+        with urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read(200000).decode("utf-8"))
+        items = payload.get("data", []) if isinstance(payload, dict) else []
+        modelos = [
+            item.get("id") for item in items
+            if isinstance(item, dict) and isinstance(item.get("id"), str)
+        ]
+        return {
+            "sucesso": True,
+            "provedor": "Groq",
+            "codigo_http": 200,
+            "quantidade_modelos": len(modelos),
+            "modelos": modelos[:100],
+            "mensagem": "A chave conseguiu consultar o catálogo de modelos.",
+        }
+    except HTTPError as exc:
+        detalhe = ""
+        try:
+            body = json.loads(exc.read(8192).decode("utf-8"))
+            error = body.get("error", {}) if isinstance(body, dict) else {}
+            if isinstance(error, dict):
+                partes = [
+                    str(value) for value in (
+                        error.get("message"), error.get("code"), error.get("type")
+                    ) if value
+                ]
+                detalhe = "; ".join(partes)[:600]
+            if api_key:
+                detalhe = detalhe.replace(api_key, "[oculto]")
+        except (ValueError, UnicodeDecodeError, AttributeError):
+            detalhe = ""
+        return {
+            "sucesso": False,
+            "provedor": "Groq",
+            "codigo_http": exc.code,
+            "erro": detalhe or "A Groq recusou a consulta e não forneceu detalhe legível.",
+        }
+    except (TimeoutError, URLError):
+        return {
+            "sucesso": False,
+            "provedor": "Groq",
+            "erro": "Não foi possível conectar à Groq dentro do tempo limite.",
+        }
+    except (ValueError, TypeError):
+        return {
+            "sucesso": False,
+            "provedor": "Groq",
+            "erro": "A resposta da Groq veio em formato inesperado.",
+        }
+
