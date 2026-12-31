@@ -33,6 +33,7 @@ from tools.imagens_referencia import pesquisar_imagens_referencia as _pesquisar_
 from tools.avaliacao_jogos import submeter_jogo_ao_conselho as _submeter_jogo_ao_conselho
 from tools.provedores_ia import status_provedores_ia as _status_provedores_ia
 from tools.teste_openrouter import testar_openrouter as _testar_openrouter
+from tools.teste_provedores_ia import testar_provedores_ia as _testar_provedores_ia
 from tools.arquivos_jogo import enviar_pasta_para_jogo as _enviar_pasta_para_jogo, baixar_pasta_do_jogo as _baixar_pasta_do_jogo
 from tools.builds import iniciar_build as _iniciar_build, listar_builds as _listar_builds, consultar_build as _consultar_build, listar_artifacts_build as _listar_artifacts_build, baixar_artifact_build as _baixar_artifact_build, cancelar_build as _cancelar_build
 from tools.cenas_godot import criar_cena_3d_godot as _criar_cena_3d_godot
@@ -64,6 +65,12 @@ def status_provedores_ia() -> dict:
 def testar_openrouter() -> dict:
     """Testa conexão e autenticação do OpenRouter via GET /models, sem gerar conteúdo."""
     return _testar_openrouter()
+
+
+@mcp.tool()
+def testar_provedores_ia() -> dict:
+    """Testa em lote os provedores configurados usando apenas endpoints GET de catálogo; não gera conteúdo."""
+    return _testar_provedores_ia()
 
 
 
