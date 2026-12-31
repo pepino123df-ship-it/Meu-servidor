@@ -261,5 +261,5 @@ class TestPublicSearchTools(unittest.TestCase):
             _consulta_alternativa("castelo medieval em Eldoria"),
             "castle medieval em Eldoria",
         )
-\nif __name__ == "__main__":
+if __name__ == "__main__":
     unittest.main()
