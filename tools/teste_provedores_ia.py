@@ -102,7 +102,8 @@ def testar_provedores_ia() -> dict:
             })
             continue
 
-        chave = os.getenv(cfg["key"], "").strip()
+        key_name = "CLOUDFLARE_API_TOKEN" if nome == "cloudflare" else cfg["key"]
+        chave = os.getenv(key_name, "").strip()
         if not chave:
             resultados.append({
                 "provedor": nome, "status": "nao_configurado",
