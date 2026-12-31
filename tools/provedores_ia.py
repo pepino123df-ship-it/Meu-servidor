@@ -38,7 +38,8 @@ PROVEDORES = {
         "modelo": "ZAI_MODEL",
         "base_url": "ZAI_BASE_URL",
         "padrao_url": "https://api.z.ai/api/paas/v4",
-        "formato": "OpenAI-compatible",
+        "modelo_gratuito_fixo": "GLM-4.7-Flash",
+        "formato": "OpenAI-compatible; GLM-4.7-Flash gratuito",
     },
     "kilo": {
         "nome": "Kilo Gateway",
@@ -46,7 +47,8 @@ PROVEDORES = {
         "modelo": "KILO_MODEL",
         "base_url": "KILO_BASE_URL",
         "padrao_url": "https://ai-gateway.kilo.ai/api/v1",
-        "formato": "OpenAI-compatible; OpenAPI publico em /openapi.json",
+        "modelo_gratuito_fixo": "kilo-auto/free",
+        "formato": "OpenAI-compatible; Auto Free sem creditos; pode encaminhar dados a provedores terceiros",
     },
     "vaaya": {
         "nome": "Vaaya",
@@ -54,7 +56,8 @@ PROVEDORES = {
         "modelo": "VAAYA_MODEL",
         "base_url": "VAAYA_BASE_URL",
         "padrao_url": "https://vaaya.ai/api/llm/v1",
-        "formato": "OpenAI-compatible; chamadas de modelo sao cobradas por token",
+        "modelo_gratuito_fixo": "vaaya/free",
+        "formato": "OpenAI-compatible; franquia gratuita diaria sujeita aos termos da conta",
     },
 }
 
@@ -66,13 +69,15 @@ def status_provedores_ia() -> dict:
         extras = cfg.get("extras", [])
         chave_ok = bool(os.getenv(cfg["chave"], "").strip())
         extras_ok = all(bool(os.getenv(nome, "").strip()) for nome in extras)
-        modelo_ok = bool(os.getenv(cfg["modelo"], "").strip())
+        modelo_configurado = os.getenv(cfg["modelo"], "").strip()
+        modelo_ok = bool(modelo_configurado or cfg.get("modelo_gratuito_fixo"))
         url = os.getenv(cfg["base_url"], "").strip() or cfg["padrao_url"]
         itens.append({
             "id": identificador,
             "nome": cfg["nome"],
             "chave_configurada": chave_ok,
             "modelo_configurado": modelo_ok,
+            "modelo": modelo_configurado or cfg.get("modelo_gratuito_fixo", ""),
             "url_configurada": bool(url),
             "campos_adicionais_configurados": extras_ok,
             "pronto_para_configuracao": chave_ok and modelo_ok and bool(url) and extras_ok,
