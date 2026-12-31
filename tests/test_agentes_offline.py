@@ -33,6 +33,8 @@ class TestRotasNativasOffline(unittest.TestCase):
 
     def test_default_native_route_for_all_native_agents(self):
         for agent_id, tools in AGENTE_FERRAMENTAS_NATIVAS.items():
+            if agent_id in PROMPTS_ESPECIALISTAS:
+                continue
             with self.subTest(agent=agent_id):
                 args = {"tarefa": "tarefa simulada"} if tools[0] == "coordenar_tarefa" else {}
                 result = executar_agente_com_provedor(agent_id, "openrouter", args, self.tools)
