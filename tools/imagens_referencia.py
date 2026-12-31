@@ -3,6 +3,10 @@ import json
 import re
 import time
 import threading
+import copy
+from collections import OrderedDict
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 import unicodedata
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -14,14 +18,67 @@ API = "https://commons.wikimedia.org/w/api.php"
 # O intervalo também vale entre consultas alternativas e chamadas concorrentes.
 _LIMITE_LOCK = threading.Lock()
 _ULTIMA_CHAMADA = 0.0
+_PROXIMA_CHAMADA_PERMITIDA = 0.0
 _INTERVALO_MINIMO = 1.1
+_CACHE_LOCK = threading.Lock()
+_CACHE_RESULTADOS = OrderedDict()
+_CACHE_MAX_ITENS = 256
+_CACHE_TTL_COM_RESULTADOS = 300
+_CACHE_TTL_VAZIO = 60
+
+
+def _cache_obter(chave):
+    agora = time.monotonic()
+    with _CACHE_LOCK:
+        item = _CACHE_RESULTADOS.get(chave)
+        if item is None:
+            return None
+        expira, resultado = item
+        if expira <= agora:
+            del _CACHE_RESULTADOS[chave]
+            return None
+        _CACHE_RESULTADOS.move_to_end(chave)
+        return copy.deepcopy(resultado)
+
+
+def _cache_guardar(chave, resultado):
+    ttl = _CACHE_TTL_COM_RESULTADOS if resultado.get("total", 0) else _CACHE_TTL_VAZIO
+    with _CACHE_LOCK:
+        _CACHE_RESULTADOS[chave] = (time.monotonic() + ttl, copy.deepcopy(resultado))
+        _CACHE_RESULTADOS.move_to_end(chave)
+        while len(_CACHE_RESULTADOS) > _CACHE_MAX_ITENS:
+            _CACHE_RESULTADOS.popitem(last=False)
+
+
+def _registrar_bloqueio(retry_after):
+    """Aplica uma pausa global no processo após resposta 429/503."""
+    global _PROXIMA_CHAMADA_PERMITIDA
+    segundos = 1.1
+    if retry_after:
+        try:
+            segundos = max(segundos, float(retry_after))
+        except (TypeError, ValueError):
+            try:
+                data = parsedate_to_datetime(retry_after)
+                if data.tzinfo is None:
+                    data = data.replace(tzinfo=timezone.utc)
+                segundos = max(segundos, (data - datetime.now(timezone.utc)).total_seconds())
+            except (TypeError, ValueError, OverflowError):
+                pass
+    with _LIMITE_LOCK:
+        _PROXIMA_CHAMADA_PERMITIDA = max(
+            _PROXIMA_CHAMADA_PERMITIDA,
+            time.monotonic() + max(0.0, segundos),
+        )
 
 
 def _urlopen_com_limite(request, timeout=25):
     global _ULTIMA_CHAMADA
     with _LIMITE_LOCK:
         agora = time.monotonic()
-        espera = _INTERVALO_MINIMO - (agora - _ULTIMA_CHAMADA)
+        espera_intervalo = _INTERVALO_MINIMO - (agora - _ULTIMA_CHAMADA)
+        espera_bloqueio = _PROXIMA_CHAMADA_PERMITIDA - agora
+        espera = max(espera_intervalo, espera_bloqueio)
         if espera > 0:
             time.sleep(espera)
         _ULTIMA_CHAMADA = time.monotonic()
@@ -127,6 +184,11 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
     except (TypeError, ValueError):
         limite = 12
 
+    chave_cache = (consulta.casefold(), categoria, limite)
+    resultado_cache = _cache_obter(chave_cache)
+    if resultado_cache is not None:
+        return resultado_cache
+
     termos = {
         "personagem": "character design",
         "cenario": "environment landscape",
@@ -179,17 +241,26 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                         payload = json.loads(response.read(3_000_000).decode("utf-8"))
                     break
                 except HTTPError as exc:
-                    if exc.code not in {429, 503} or tentativa == 1:
+                    if exc.code not in {429, 503}:
                         raise
                     retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    _registrar_bloqueio(retry_after)
+                    if tentativa == 1:
+                        raise
                     try:
                         espera = float(retry_after) if retry_after else 1.0
                     except (TypeError, ValueError):
-                        espera = 1.0
-                    # Não prende a requisição por períodos longos.
+                        try:
+                            data = parsedate_to_datetime(retry_after)
+                            if data.tzinfo is None:
+                                data = data.replace(tzinfo=timezone.utc)
+                            espera = max(0.0, (data - datetime.now(timezone.utc)).total_seconds())
+                        except (TypeError, ValueError, OverflowError):
+                            espera = 1.0
+                    # Não repete automaticamente quando o servidor pede uma pausa longa.
                     if espera < 0 or espera > 10:
                         raise
-                    time.sleep(espera)
+                    # _urlopen_com_limite aplica o cooldown uma única vez antes do retry.
             pages = (payload.get("query") or {}).get("pages") or []
             if isinstance(pages, dict):
                 pages = list(pages.values())
@@ -243,7 +314,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
             "atribuicao": plain("Attribution"),
             "uso": "Confira a licenca e os requisitos de atribuicao na pagina de origem antes de usar no jogo.",
         })
-    return {
+    resultado = {
         "sucesso": True,
         "provedor": "Wikimedia Commons",
         "consulta": termo_usado,
@@ -255,3 +326,5 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
             "e os requisitos de atribuição antes de redistribuir ou usar comercialmente."
         ),
     }
+    _cache_guardar(chave_cache, resultado)
+    return resultado
