@@ -32,6 +32,7 @@ from tools.geracao_visual import gerar_imagem as _gerar_imagem, gerar_modelo_3d 
 from tools.imagens_referencia import pesquisar_imagens_referencia as _pesquisar_imagens_referencia
 from tools.avaliacao_jogos import submeter_jogo_ao_conselho as _submeter_jogo_ao_conselho
 from tools.provedores_ia import status_provedores_ia as _status_provedores_ia
+from tools.teste_groq import testar_groq as _testar_groq
 from tools.arquivos_jogo import enviar_pasta_para_jogo as _enviar_pasta_para_jogo, baixar_pasta_do_jogo as _baixar_pasta_do_jogo
 from tools.builds import iniciar_build as _iniciar_build, listar_builds as _listar_builds, consultar_build as _consultar_build, listar_artifacts_build as _listar_artifacts_build, baixar_artifact_build as _baixar_artifact_build, cancelar_build as _cancelar_build
 from tools.cenas_godot import criar_cena_3d_godot as _criar_cena_3d_godot
@@ -57,6 +58,12 @@ def baixar_pasta_do_jogo(repositorio: str, pasta: str, branch: str = "main") -> 
 def status_provedores_ia() -> dict:
     """Verifica configuracao dos provedores alternativos sem expor chaves."""
     return _status_provedores_ia()
+
+
+@mcp.tool()
+def testar_groq() -> dict:
+    """Faz uma chamada curta à API Groq para validar conectividade e configuração."""
+    return _testar_groq()
 
 
 @mcp.tool()
