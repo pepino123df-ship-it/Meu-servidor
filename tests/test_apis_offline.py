@@ -206,6 +206,7 @@ class TestPublicSearchTools(unittest.TestCase):
                         "thumburl": "https://upload.wikimedia.org/thumb.jpg",
                         "url": "https://upload.wikimedia.org/full.jpg",
                         "descriptionurl": "https://commons.wikimedia.org/wiki/File:Castle.jpg",
+                        "mime": "image/jpeg",
                         "extmetadata": {"LicenseShortName": {"value": "CC BY-SA 4.0"}},
                     }],
                 }]
@@ -240,6 +241,7 @@ class TestPublicSearchTools(unittest.TestCase):
                 "thumburl": "https://upload.wikimedia.org/thumb.jpg",
                 "url": "https://upload.wikimedia.org/full.jpg",
                 "descriptionurl": "https://commons.wikimedia.org/wiki/File:Medieval_castle.jpg",
+                "mime": "image/jpeg",
                 "extmetadata": {"LicenseShortName": {"value": "CC0"}},
             }],
         }]}})
@@ -252,8 +254,8 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(mocked_urlopen.call_count, 2)
         first_request = mocked_urlopen.call_args_list[0].args[0]
         second_request = mocked_urlopen.call_args_list[1].args[0]
-        self.assertIn("castelo+medieval", first_request.full_url)
-        self.assertIn("castle+medieval", second_request.full_url)
+        self.assertIn("castle+medieval", first_request.full_url)
+        self.assertIn("castelo+medieval", second_request.full_url)
 
     def test_query_translation_keeps_unknown_words(self):
         from tools.imagens_referencia import _consulta_alternativa
