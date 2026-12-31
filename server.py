@@ -136,6 +136,20 @@ def executar_agente_com_provedor(agente_id: str, provedor: str, entrada: dict) -
     ferramentas = {
         "consultar_gemini": _consultar_gemini,
         "consultar_ia_gratuita": _consultar_ia_gratuita,
+        "criar_personagem": _personagem,
+        "criar_inimigo": _inimigo,
+        "criar_sistema_combate": _combate,
+        "criar_missao": _missao,
+        "criar_evento": _evento,
+        "criar_mundo": _mundo,
+        "analisar_balanceamento": _balanceamento,
+        "pesquisar_web": _pesquisar_web,
+        "planejar_cena_unity": _planejar_cena_unity,
+        "planejar_projeto_gdevelop": _planejar_projeto_gdevelop,
+        "planejar_projeto_godot": _planejar_projeto_godot,
+        "gerar_imagem": _gerar_imagem,
+        "pesquisar_imagens_referencia": _pesquisar_imagens_referencia,
+        "gerar_modelo_3d": _gerar_modelo_3d,
     }
     return _executar_agente_com_provedor(agente_id, provedor, entrada, ferramentas)
 
