@@ -2,12 +2,30 @@
 import json
 import re
 import time
+import threading
 import unicodedata
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
 API = "https://commons.wikimedia.org/w/api.php"
+
+# Serializa chamadas do mesmo processo para evitar rajadas contra o Commons.
+# O intervalo também vale entre consultas alternativas e chamadas concorrentes.
+_LIMITE_LOCK = threading.Lock()
+_ULTIMA_CHAMADA = 0.0
+_INTERVALO_MINIMO = 1.1
+
+
+def _urlopen_com_limite(request, timeout=25):
+    global _ULTIMA_CHAMADA
+    with _LIMITE_LOCK:
+        agora = time.monotonic()
+        espera = _INTERVALO_MINIMO - (agora - _ULTIMA_CHAMADA)
+        if espera > 0:
+            time.sleep(espera)
+        _ULTIMA_CHAMADA = time.monotonic()
+        return urlopen(request, timeout=timeout)
 
 # Tradução determinística de termos frequentes de arte e desenvolvimento de jogos.
 # Não usa IA nem serviços externos de tradução.
@@ -157,7 +175,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
             # Faz apenas uma repetição curta e respeita Retry-After quando viável.
             for tentativa in range(2):
                 try:
-                    with urlopen(request, timeout=25) as response:
+                    with _urlopen_com_limite(request, timeout=25) as response:
                         payload = json.loads(response.read(3_000_000).decode("utf-8"))
                     break
                 except HTTPError as exc:
