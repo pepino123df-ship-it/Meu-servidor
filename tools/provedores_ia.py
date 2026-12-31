@@ -24,14 +24,6 @@ PROVEDORES = {
         "extras": ["CLOUDFLARE_ACCOUNT_ID"],
         "formato": "Cloudflare AI REST; catalogo por Account ID",
     },
-    "nvidia": {
-        "nome": "NVIDIA NIM",
-        "chave": "NVIDIA_API_KEY",
-        "modelo": "NVIDIA_MODEL",
-        "base_url": "NVIDIA_BASE_URL",
-        "padrao_url": "https://integrate.api.nvidia.com/v1",
-        "formato": "OpenAI-compatible",
-    },
     "cohere": {
         "nome": "Cohere",
         "chave": "COHERE_API_KEY",
@@ -48,14 +40,6 @@ PROVEDORES = {
         "padrao_url": "https://api.z.ai/api/paas/v4",
         "formato": "OpenAI-compatible",
     },
-    "sambanova": {
-        "nome": "SambaNova",
-        "chave": "SAMBANOVA_API_KEY",
-        "modelo": "SAMBANOVA_MODEL",
-        "base_url": "SAMBANOVA_BASE_URL",
-        "padrao_url": "https://api.sambanova.ai/v1",
-        "formato": "OpenAI-compatible",
-    },
     "kilo": {
         "nome": "Kilo Gateway",
         "chave": "KILO_API_KEY",
@@ -63,14 +47,6 @@ PROVEDORES = {
         "base_url": "KILO_BASE_URL",
         "padrao_url": "https://ai-gateway.kilo.ai/api/v1",
         "formato": "OpenAI-compatible; OpenAPI publico em /openapi.json",
-    },
-    "ovhcloud": {
-        "nome": "OVHcloud AI Endpoints",
-        "chave": "OVHCLOUD_API_KEY",
-        "modelo": "OVHCLOUD_MODEL",
-        "base_url": "OVHCLOUD_BASE_URL",
-        "padrao_url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
-        "formato": "Endpoint de inferencia; pode exigir URL regional da conta",
     },
     "vaaya": {
         "nome": "Vaaya",
