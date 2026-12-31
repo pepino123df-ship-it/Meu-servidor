@@ -378,7 +378,7 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertIn("iiprop=url%7Cmime%7Cextmetadata", request_url)
         self.assertEqual(mocked_urlopen.call_count, 1)
         first_request = mocked_urlopen.call_args_list[0].args[0]
-        self.assertIn("fantasy+characters", first_request.full_url)
+        self.assertIn("fantasy+character+concept+art", first_request.full_url)
 
     @patch("tools.imagens_referencia.time.sleep")
     @patch("tools.imagens_referencia.urlopen")
