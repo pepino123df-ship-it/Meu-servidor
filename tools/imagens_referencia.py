@@ -159,12 +159,38 @@ def _consulta_alternativa(consulta: str) -> str:
 
 # Alternativas determinísticas para expressões comuns que falham na tradução literal.
 ALTERNATIVAS_CONSULTA = {
-    "personagens de fantasia": ["fantasy characters", "fantasy character art"],
-    "personagem de fantasia": ["fantasy character", "fantasy character art"],
-    "floresta medieval": ["medieval forest", "forest", "woodland"],
-    "cenário de vila medieval": ["medieval village", "medieval town", "historic village"],
-    "cenario de vila medieval": ["medieval village", "medieval town", "historic village"],
-    "vila medieval": ["medieval village", "medieval town"],
+    # Consultas específicas primeiro: evitar termos genéricos como "forest" ou
+    # "woodland", que retornam arquivos visualmente distantes do tema.
+    "personagens de fantasia": [
+        "fantasy character concept art",
+        "fantasy character design",
+        "fantasy characters",
+    ],
+    "personagem de fantasia": [
+        "fantasy character concept art",
+        "fantasy character design",
+        "fantasy character",
+    ],
+    "floresta medieval": [
+        "medieval forest environment",
+        "medieval woodland landscape",
+        "fantasy forest environment",
+    ],
+    "cenário de vila medieval": [
+        "medieval village environment",
+        "medieval village concept art",
+        "medieval settlement landscape",
+    ],
+    "cenario de vila medieval": [
+        "medieval village environment",
+        "medieval village concept art",
+        "medieval settlement landscape",
+    ],
+    "vila medieval": [
+        "medieval village environment",
+        "medieval settlement",
+        "medieval town landscape",
+    ],
 }
 
 
