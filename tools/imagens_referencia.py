@@ -1,6 +1,7 @@
 """Pesquisa de imagens de referência gratuitas no Wikimedia Commons."""
 import json
 import re
+import time
 import unicodedata
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -152,8 +153,25 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                     "Accept": "application/json",
                 },
             )
-            with urlopen(request, timeout=25) as response:
-                payload = json.loads(response.read(3_000_000).decode("utf-8"))
+            # O Commons pode responder HTTP 429 durante rajadas de consultas.
+            # Faz apenas uma repetição curta e respeita Retry-After quando viável.
+            for tentativa in range(2):
+                try:
+                    with urlopen(request, timeout=25) as response:
+                        payload = json.loads(response.read(3_000_000).decode("utf-8"))
+                    break
+                except HTTPError as exc:
+                    if exc.code not in {429, 503} or tentativa == 1:
+                        raise
+                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    try:
+                        espera = float(retry_after) if retry_after else 1.0
+                    except (TypeError, ValueError):
+                        espera = 1.0
+                    # Não prende a requisição por períodos longos.
+                    if espera < 0 or espera > 10:
+                        raise
+                    time.sleep(espera)
             pages = (payload.get("query") or {}).get("pages") or []
             if isinstance(pages, dict):
                 pages = list(pages.values())
