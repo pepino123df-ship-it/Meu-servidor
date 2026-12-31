@@ -373,7 +373,7 @@ class TestPublicSearchTools(unittest.TestCase):
         result = pesquisar_imagens_referencia("personagens de fantasia", "all", 5)
         self.assertTrue(result["sucesso"])
         self.assertEqual(result["total"], 1)
-        self.assertEqual(result["consulta"], "fantasy characters")
+        self.assertEqual(result["consulta"], "fantasy character concept art")
         request_url = mocked_urlopen.call_args.args[0].full_url
         self.assertIn("iiprop=url%7Cmime%7Cextmetadata", request_url)
         self.assertEqual(mocked_urlopen.call_count, 1)
