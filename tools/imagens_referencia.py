@@ -87,6 +87,12 @@ def _urlopen_com_limite(request, timeout=25):
 # Tradução determinística de termos frequentes de arte e desenvolvimento de jogos.
 # Não usa IA nem serviços externos de tradução.
 TRADUCOES = {
+    "de": "",
+    "da": "",
+    "do": "",
+    "das": "",
+    "dos": "",
+    "e": "",
     "castelo": "castle",
     "castelos": "castles",
     "medieval": "medieval",
@@ -247,7 +253,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                 "gsrsearch": termo,
                 "gsrnamespace": 6,
                 "gsrlimit": limite,
-                "gsrwhat": "text",
+                "gsrwhat": "title",
                 "prop": "imageinfo",
                 "iiprop": "url|mime|extmetadata",
                 "iiurlwidth": 640,
