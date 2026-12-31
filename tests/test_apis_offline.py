@@ -189,7 +189,7 @@ class TestPublicSearchTools(unittest.TestCase):
         tools.imagens_referencia._urlopen_com_limite(request)
         tools.imagens_referencia._urlopen_com_limite(request)
         self.assertEqual(mocked_sleep.call_count, 1)
-        self.assertAlmostEqual(mocked_sleep.call_args.args[0], 0.6)
+        self.assertAlmostEqual(mocked_sleep.call_args.args[0], 1.5)
         self.assertEqual(mocked_urlopen.call_count, 2)
 
 
@@ -272,8 +272,7 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(result["resultados"][0]["licenca"], "CC BY-SA 4.0")
         request = mocked_urlopen.call_args.args[0]
         self.assertIn("gsrnamespace=6", request.full_url)
-        self.assertIn("gsrwhat=title", request.full_url)
-        self.assertNotIn("gsrwhat=text", request.full_url)
+        self.assertIn("gsrwhat=title%7Ctext", request.full_url)
         self.assertNotIn("filetype%3Abitmap", request.full_url)
 
     @patch("tools.imagens_referencia.urlopen")
