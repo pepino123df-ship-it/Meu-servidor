@@ -1,0 +1,129 @@
+import io
+import json
+import os
+import unittest
+from urllib.error import HTTPError
+from unittest.mock import MagicMock, patch
+
+from tools.consultar_ia_gratuita import consultar_ia_gratuita
+from tools.gemini import consultar_gemini, DEFAULT_MODEL
+from tools.orquestrador import executar_agente_com_provedor
+
+
+class FakeResponse:
+    status = 200
+
+    def __init__(self, payload):
+        self.payload = json.dumps(payload).encode("utf-8")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self, _limit=-1):
+        return self.payload
+
+
+class TestFreeProviderAPI(unittest.TestCase):
+    @patch.dict(os.environ, {"ZAI_API_KEY": "test-key"}, clear=False)
+    @patch("tools.consultar_ia_gratuita.urlopen")
+    def test_uses_fixed_model_and_parses_response(self, mocked_urlopen):
+        mocked_urlopen.return_value = FakeResponse({
+            "choices": [{"message": {"content": "resposta simulada"}}]
+        })
+        result = consultar_ia_gratuita("zai", "teste", "contexto")
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["modelo"], "GLM-4.7-Flash")
+        request = mocked_urlopen.call_args.args[0]
+        sent = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(sent["model"], "GLM-4.7-Flash")
+        self.assertEqual(sent["messages"][0]["content"], "contexto")
+
+    @patch.dict(os.environ, {}, clear=True)
+    @patch("tools.consultar_ia_gratuita.urlopen")
+    def test_missing_key_does_not_send_request(self, mocked_urlopen):
+        result = consultar_ia_gratuita("zai", "teste")
+        self.assertFalse(result["sucesso"])
+        mocked_urlopen.assert_not_called()
+
+    @patch.dict(os.environ, {"ZAI_API_KEY": "test-key"}, clear=False)
+    @patch("tools.consultar_ia_gratuita.urlopen")
+    def test_invalid_context_is_rejected_before_request(self, mocked_urlopen):
+        result = consultar_ia_gratuita("zai", "teste", None)
+        self.assertFalse(result["sucesso"])
+        mocked_urlopen.assert_not_called()
+
+    @patch.dict(os.environ, {"ZAI_API_KEY": "test-key"}, clear=False)
+    @patch("tools.consultar_ia_gratuita.urlopen")
+    def test_rate_limit_does_not_trigger_fallback(self, mocked_urlopen):
+        mocked_urlopen.side_effect = HTTPError(
+            "https://api.z.ai/api/paas/v4/chat/completions",
+            429, "rate limited", {}, io.BytesIO(b"{}")
+        )
+        result = consultar_ia_gratuita("zai", "teste")
+        self.assertFalse(result["sucesso"])
+        self.assertEqual(result["http_status"], 429)
+        self.assertIn("Nenhum fallback", result["erro"])
+        self.assertEqual(mocked_urlopen.call_count, 1)
+
+
+class TestGeminiAPI(unittest.TestCase):
+    def test_model_is_fixed(self):
+        self.assertEqual(DEFAULT_MODEL, "gemini-3.5-flash-lite")
+
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key", "GEMINI_MODEL": "another-model"})
+    def test_caller_cannot_override_model(self):
+        import sys
+        import types
+
+        fake_google = types.ModuleType("google")
+        fake_genai = types.ModuleType("google.genai")
+        fake_client = MagicMock()
+        fake_client.models.generate_content.return_value.text = "resposta simulada"
+        fake_genai.Client = MagicMock(return_value=fake_client)
+        fake_google.genai = fake_genai
+        with patch.dict(sys.modules, {"google": fake_google, "google.genai": fake_genai}):
+            result = consultar_gemini("teste", modelo="modelo-de-custo-desconhecido")
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["modelo"], DEFAULT_MODEL)
+        self.assertEqual(
+            fake_client.models.generate_content.call_args.kwargs["model"],
+            DEFAULT_MODEL,
+        )
+        fake_client.close.assert_called_once()
+
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
+    def test_invalid_input_is_rejected(self):
+        result = consultar_gemini(None, contexto="contexto")
+        self.assertFalse(result["sucesso"])
+
+
+class TestAgentRouting(unittest.TestCase):
+    def test_provider_is_explicit_and_no_fallback(self):
+        from tools.agentes import PROMPTS_ESPECIALISTAS
+
+        agent_id = next(iter(PROMPTS_ESPECIALISTAS))
+        fake_call = MagicMock(return_value={"sucesso": True, "resposta": "simulada"})
+        result = executar_agente_com_provedor(
+            agent_id, "zai", {"tarefa": "teste"},
+            {"consultar_ia_gratuita": fake_call},
+        )
+        self.assertEqual(result["provedor_escolhido"], "zai")
+        self.assertFalse(result["fallback_tentado"])
+        fake_call.assert_called_once()
+        self.assertEqual(fake_call.call_args.kwargs["provedor"], "zai")
+
+    def test_invalid_provider_is_rejected_without_call(self):
+        fake_call = MagicMock()
+        result = executar_agente_com_provedor(
+            "pesquisa_ia", "provedor-invalido", {"tarefa": "teste"},
+            {"consultar_ia_gratuita": fake_call},
+        )
+        self.assertIn("erro", result)
+        fake_call.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

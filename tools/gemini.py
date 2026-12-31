@@ -2,7 +2,7 @@
 import os
 
 
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+DEFAULT_MODEL = "gemini-3.5-flash-lite"  # Modelo fixo; nao aceitar override por ambiente ou chamada
 
 
 def status_gemini() -> dict:
@@ -62,7 +62,9 @@ def consultar_gemini(prompt: str, contexto: str = "", modelo: str = "") -> dict:
             "instrucao": "Adicione GEMINI_API_KEY nas variáveis de ambiente do serviço Render e faça um novo deploy.",
         }
 
-    prompt = (prompt or "").strip()
+    if not isinstance(prompt, str) or not isinstance(contexto, str):
+        return {"sucesso": False, "erro": "Prompt e contexto devem ser textos."}
+    prompt = prompt.strip()
     if not prompt:
         return {"sucesso": False, "erro": "O prompt não pode ficar vazio."}
     if len(prompt) > 30000 or len(contexto) > 30000:
@@ -78,7 +80,7 @@ def consultar_gemini(prompt: str, contexto: str = "", modelo: str = "") -> dict:
                 partes.append("CONTEXTO:\\n" + contexto.strip())
             partes.append("PEDIDO:\\n" + prompt)
             resposta = client.models.generate_content(
-                model=(modelo or DEFAULT_MODEL),
+                model=DEFAULT_MODEL,
                 contents="\\n\\n".join(partes),
             )
             texto = resposta.text or ""
@@ -87,7 +89,7 @@ def consultar_gemini(prompt: str, contexto: str = "", modelo: str = "") -> dict:
             return {
                 "sucesso": True,
                 "provedor": "Google Gemini",
-                "modelo": modelo or DEFAULT_MODEL,
+                "modelo": DEFAULT_MODEL,
                 "resposta": texto,
             }
         finally:
