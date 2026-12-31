@@ -51,12 +51,27 @@ def testar_groq() -> dict:
             "mensagem": "A API Groq respondeu." if answer else "A API respondeu sem conteúdo de texto.",
         }
     except HTTPError as exc:
-        # Não retorna corpo bruto, cabeçalhos ou qualquer dado de autenticação.
+        # Extrai apenas campos de diagnóstico; nunca retorna corpo ou cabeçalhos brutos.
+        detalhe = ""
+        try:
+            body = json.loads(exc.read(8192).decode("utf-8"))
+            error = body.get("error", {}) if isinstance(body, dict) else {}
+            if isinstance(error, dict):
+                mensagem = error.get("message", "")
+                codigo = error.get("code")
+                tipo = error.get("type")
+                partes = [str(v) for v in (mensagem, codigo, tipo) if v]
+                detalhe = "; ".join(partes)[:600]
+            if api_key:
+                detalhe = detalhe.replace(api_key, "[oculto]")
+        except (ValueError, UnicodeDecodeError, AttributeError):
+            detalhe = ""
         return {
             "sucesso": False,
             "provedor": "Groq",
+            "modelo": modelo,
             "codigo_http": exc.code,
-            "erro": "A Groq recusou a solicitação. Verifique modelo, chave e limites da conta.",
+            "erro": detalhe or "A Groq recusou a solicitação e não forneceu um detalhe legível.",
         }
     except (TimeoutError, URLError):
         return {
