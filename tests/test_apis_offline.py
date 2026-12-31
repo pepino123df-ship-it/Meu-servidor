@@ -296,7 +296,9 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertTrue(result["sucesso"])
         self.assertEqual(result["total"], 1)
         self.assertEqual(mocked_urlopen.call_count, 2)
-        mocked_sleep.assert_called_once_with(0.0)
+        self.assertEqual(mocked_sleep.call_count, 2)
+        self.assertEqual(mocked_sleep.call_args_list[0].args[0], 0.0)
+        self.assertGreaterEqual(mocked_sleep.call_args_list[1].args[0], 1.0)
 
     @patch("tools.imagens_referencia.time.sleep")
     @patch("tools.imagens_referencia.urlopen")
