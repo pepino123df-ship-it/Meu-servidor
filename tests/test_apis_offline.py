@@ -189,7 +189,7 @@ class TestPublicSearchTools(unittest.TestCase):
         tools.imagens_referencia._urlopen_com_limite(request)
         tools.imagens_referencia._urlopen_com_limite(request)
         self.assertEqual(mocked_sleep.call_count, 1)
-        self.assertAlmostEqual(mocked_sleep.call_args.args[0], 1.5)
+        self.assertAlmostEqual(mocked_sleep.call_args.args[0], 5.5)
         self.assertEqual(mocked_urlopen.call_count, 2)
 
 
@@ -303,10 +303,12 @@ class TestPublicSearchTools(unittest.TestCase):
         result = pesquisar_imagens_referencia("castelo medieval", "all", 5)
         self.assertTrue(result["sucesso"])
         self.assertEqual(result["total"], 1)
-        self.assertEqual(result["consulta"], "castle medieval")
+        self.assertIn('"castle medieval"', result["consulta"])
         self.assertEqual(mocked_urlopen.call_count, 1)
         first_request = mocked_urlopen.call_args_list[0].args[0]
         self.assertIn("castle+medieval", first_request.full_url)
+        self.assertIn("maxlag=5", first_request.full_url)
+        self.assertIn("github.com/pepino123df-ship-it/Meu-servidor", first_request.get_header("User-agent"))
 
     @patch("tools.imagens_referencia.time.sleep")
     @patch("tools.imagens_referencia.urlopen")
@@ -381,9 +383,11 @@ class TestPublicSearchTools(unittest.TestCase):
         result = pesquisar_imagens_referencia("personagens de fantasia", "all", 5)
         self.assertTrue(result["sucesso"])
         self.assertEqual(result["total"], 1)
-        self.assertEqual(result["consulta"], "fantasy character concept art")
+        self.assertIn('"fantasy character concept art"', result["consulta"])
         request_url = mocked_urlopen.call_args.args[0].full_url
         self.assertIn("iiprop=url%7Cmime%7Cextmetadata", request_url)
+        self.assertIn("gsrwhat=title%7Ctext", request_url)
+        self.assertIn("maxlag=5", request_url)
         self.assertEqual(mocked_urlopen.call_count, 1)
         first_request = mocked_urlopen.call_args_list[0].args[0]
         self.assertIn("fantasy+character+concept+art", first_request.full_url)
@@ -402,8 +406,9 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertIn("medieval+forest+environment", requested[0])
         self.assertNotIn("gsrsearch=forest", requested[0])
         self.assertNotIn("gsrsearch=woodland", requested[0])
-        self.assertGreaterEqual(len(requested), 2)
-        self.assertIn("medieval+woodland+landscape", requested[1])
+        self.assertEqual(len(requested), 1)
+        self.assertIn("medieval+woodland+landscape", requested[0])
+        self.assertIn("fantasy+forest+environment", requested[0])
 
     @patch("tools.imagens_referencia.time.sleep")
     @patch("tools.imagens_referencia.urlopen")
@@ -416,8 +421,10 @@ class TestPublicSearchTools(unittest.TestCase):
             call.args[0].full_url
             for call in mocked_urlopen.call_args_list
         ]
+        self.assertEqual(len(requested), 1)
         self.assertIn("fantasy+character+concept+art", requested[0])
-        self.assertIn("fantasy+character+design", requested[1])
+        self.assertIn("fantasy+character+design", requested[0])
+        self.assertIn("fantasy+characters", requested[0])
 
     @patch("tools.imagens_referencia.urlopen")
     def test_visual_search_discards_non_image_files(self, mocked_urlopen):
