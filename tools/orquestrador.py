@@ -54,3 +54,68 @@ def executar_agente(agente_id: str, entrada: dict[str, Any], ferramentas: dict[s
     except Exception as exc:
         return {"erro": "A execucao do agente falhou.", "detalhe": str(exc)}
     return {"agente": agente_id, "ferramenta_executada": ferramenta_nome, "resultado": resultado, "status": "concluido"}
+
+PROVEDORES_POR_AGENTE = ("gemini", "zai", "kilo", "vaaya")
+
+
+def executar_agente_com_provedor(
+    agente_id: str,
+    provedor: str,
+    entrada: dict[str, Any],
+    ferramentas: dict[str, Callable[..., Any]],
+) -> dict[str, Any]:
+    """Executa um especialista de IA usando somente o provedor explicitamente escolhido."""
+    if agente_id not in PROMPTS_ESPECIALISTAS:
+        return {
+            "erro": "Agente sem suporte ao seletor de provedor.",
+            "agentes_disponiveis": sorted(PROMPTS_ESPECIALISTAS),
+        }
+    if provedor not in PROVEDORES_POR_AGENTE:
+        return {
+            "erro": "Provedor invalido. Escolha gemini, zai, kilo ou vaaya.",
+            "provedores_disponiveis": list(PROVEDORES_POR_AGENTE),
+        }
+    if not isinstance(entrada, dict):
+        return {"erro": "A entrada deve ser um objeto com os parametros da tarefa."}
+
+    tarefa = entrada.get("tarefa") or entrada.get("prompt") or entrada.get("consulta")
+    if not isinstance(tarefa, str) or not tarefa.strip():
+        return {"erro": "Informe 'tarefa', 'prompt' ou 'consulta' para o agente."}
+
+    contexto = PROMPTS_ESPECIALISTAS[agente_id]
+    try:
+        if provedor == "gemini":
+            ferramenta = ferramentas.get("consultar_gemini")
+            if ferramenta is None:
+                return {"erro": "A integracao Gemini nao esta disponivel."}
+            resultado = ferramenta(
+                prompt=tarefa.strip(),
+                contexto=contexto,
+                modelo=entrada.get("modelo", ""),
+            )
+        else:
+            ferramenta = ferramentas.get("consultar_ia_gratuita")
+            if ferramenta is None:
+                return {"erro": "A integracao de provedores gratuitos nao esta disponivel."}
+            resultado = ferramenta(
+                provedor=provedor,
+                prompt=tarefa.strip(),
+                contexto=contexto,
+            )
+    except Exception as exc:
+        return {
+            "erro": "A execucao do agente IA falhou.",
+            "provedor_escolhido": provedor,
+            "detalhe": str(exc),
+            "fallback_tentado": False,
+        }
+
+    sucesso = resultado.get("sucesso", True) if isinstance(resultado, dict) else True
+    return {
+        "agente": agente_id,
+        "provedor_escolhido": provedor,
+        "resultado": resultado,
+        "status": "concluido" if sucesso else "falhou",
+        "fallback_tentado": False,
+    }
+
