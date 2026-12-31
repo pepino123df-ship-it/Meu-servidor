@@ -46,7 +46,9 @@ def consultar_ia_gratuita(provedor: str, prompt: str, contexto: str = "") -> dic
         }
     if not isinstance(prompt, str) or not prompt.strip():
         return {"sucesso": False, "erro": "Informe um prompt valido."}
-    if len(prompt) > 8000 or (contexto and (not isinstance(contexto, str) or len(contexto) > 8000)):
+    if not isinstance(contexto, str):
+        return {"sucesso": False, "erro": "O contexto deve ser um texto."}
+    if len(prompt) > 8000 or len(contexto) > 8000:
         return {"sucesso": False, "erro": "Prompt e contexto devem ter no maximo 8.000 caracteres cada."}
 
     cfg = PROVEDORES_GRATUITOS[provedor]
