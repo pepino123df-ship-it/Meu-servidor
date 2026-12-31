@@ -5,6 +5,8 @@ import unittest
 from urllib.error import HTTPError
 from unittest.mock import MagicMock, patch
 
+import tools.pesquisa
+import tools.imagens_referencia
 from tools.consultar_ia_gratuita import consultar_ia_gratuita
 from tools.gemini import consultar_gemini, DEFAULT_MODEL
 from tools.orquestrador import executar_agente_com_provedor
