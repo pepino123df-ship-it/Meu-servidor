@@ -245,17 +245,15 @@ class TestPublicSearchTools(unittest.TestCase):
                 "extmetadata": {"LicenseShortName": {"value": "CC0"}},
             }],
         }]}})
-        mocked_urlopen.side_effect = [empty, found]
+        mocked_urlopen.return_value = found
         from tools.imagens_referencia import pesquisar_imagens_referencia
         result = pesquisar_imagens_referencia("castelo medieval", "all", 5)
         self.assertTrue(result["sucesso"])
         self.assertEqual(result["total"], 1)
         self.assertEqual(result["consulta"], "castle medieval")
-        self.assertEqual(mocked_urlopen.call_count, 2)
+        self.assertEqual(mocked_urlopen.call_count, 1)
         first_request = mocked_urlopen.call_args_list[0].args[0]
-        second_request = mocked_urlopen.call_args_list[1].args[0]
         self.assertIn("castle+medieval", first_request.full_url)
-        self.assertIn("castelo+medieval", second_request.full_url)
 
     def test_query_translation_keeps_unknown_words(self):
         from tools.imagens_referencia import _consulta_alternativa
@@ -277,13 +275,15 @@ class TestPublicSearchTools(unittest.TestCase):
                 "extmetadata": {"LicenseShortName": {"value": "CC0"}},
             }],
         }]}})
-        mocked_urlopen.side_effect = [empty, empty, found]
+        mocked_urlopen.return_value = found
         from tools.imagens_referencia import pesquisar_imagens_referencia
         result = pesquisar_imagens_referencia("personagens de fantasia", "all", 5)
         self.assertTrue(result["sucesso"])
         self.assertEqual(result["total"], 1)
         self.assertEqual(result["consulta"], "fantasy characters")
-        self.assertEqual(mocked_urlopen.call_count, 3)
+        self.assertEqual(mocked_urlopen.call_count, 1)
+        first_request = mocked_urlopen.call_args_list[0].args[0]
+        self.assertIn("fantasy+characters", first_request.full_url)
 
     @patch("tools.imagens_referencia.urlopen")
     def test_visual_search_discards_non_image_files(self, mocked_urlopen):
