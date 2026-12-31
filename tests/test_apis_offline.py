@@ -2,6 +2,7 @@ import io
 import json
 import os
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import MagicMock, patch
 
 from tools.consultar_ia_gratuita import consultar_ia_gratuita
@@ -53,6 +54,19 @@ class TestFreeProviderAPI(unittest.TestCase):
         result = consultar_ia_gratuita("zai", "teste", None)
         self.assertFalse(result["sucesso"])
         mocked_urlopen.assert_not_called()
+
+    @patch.dict(os.environ, {"ZAI_API_KEY": "test-key"}, clear=False)
+    @patch("tools.consultar_ia_gratuita.urlopen")
+    def test_rate_limit_does_not_trigger_fallback(self, mocked_urlopen):
+        mocked_urlopen.side_effect = HTTPError(
+            "https://api.z.ai/api/paas/v4/chat/completions",
+            429, "rate limited", {}, io.BytesIO(b"{}")
+        )
+        result = consultar_ia_gratuita("zai", "teste")
+        self.assertFalse(result["sucesso"])
+        self.assertEqual(result["http_status"], 429)
+        self.assertIn("Nenhum fallback", result["erro"])
+        self.assertEqual(mocked_urlopen.call_count, 1)
 
 
 class TestGeminiAPI(unittest.TestCase):
