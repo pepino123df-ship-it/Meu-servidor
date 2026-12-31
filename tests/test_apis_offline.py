@@ -255,6 +255,44 @@ class TestPublicSearchTools(unittest.TestCase):
         first_request = mocked_urlopen.call_args_list[0].args[0]
         self.assertIn("castle+medieval", first_request.full_url)
 
+    @patch("tools.imagens_referencia.time.sleep")
+    @patch("tools.imagens_referencia.urlopen")
+    def test_wikimedia_retries_once_after_rate_limit(self, mocked_urlopen, mocked_sleep):
+        limited = HTTPError(
+            "https://commons.wikimedia.org/w/api.php", 429, "rate limited",
+            {"Retry-After": "0"}, io.BytesIO(b"{}")
+        )
+        payload = FakeResponse({"query": {"pages": [{
+            "title": "File:Fantasy character.jpg",
+            "imageinfo": [{
+                "mime": "image/jpeg",
+                "thumburl": "https://upload.wikimedia.org/thumb.jpg",
+                "url": "https://upload.wikimedia.org/full.jpg",
+                "descriptionurl": "https://commons.wikimedia.org/wiki/File:Fantasy_character.jpg",
+            }],
+        }]}})
+        mocked_urlopen.side_effect = [limited, payload]
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("personagens de fantasia")
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(mocked_urlopen.call_count, 2)
+        mocked_sleep.assert_called_once_with(0.0)
+
+    @patch("tools.imagens_referencia.time.sleep")
+    @patch("tools.imagens_referencia.urlopen")
+    def test_wikimedia_returns_rate_limit_after_retry_exhausted(self, mocked_urlopen, mocked_sleep):
+        limited = HTTPError(
+            "https://commons.wikimedia.org/w/api.php", 429, "rate limited",
+            {"Retry-After": "0"}, io.BytesIO(b"{}")
+        )
+        mocked_urlopen.side_effect = [limited, limited]
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("personagens de fantasia")
+        self.assertFalse(result["sucesso"])
+        self.assertIn("HTTP 429", result["erro"])
+        self.assertEqual(mocked_urlopen.call_count, 2)
+        mocked_sleep.assert_called_once_with(0.0)
     def test_query_translation_keeps_unknown_words(self):
         from tools.imagens_referencia import _consulta_alternativa
         self.assertEqual(
