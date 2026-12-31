@@ -55,7 +55,7 @@ def executar_agente(agente_id: str, entrada: dict[str, Any], ferramentas: dict[s
         return {"erro": "A execucao do agente falhou.", "detalhe": str(exc)}
     return {"agente": agente_id, "ferramenta_executada": ferramenta_nome, "resultado": resultado, "status": "concluido"}
 
-PROVEDORES_POR_AGENTE = ("gemini", "zai", "kilo", "vaaya")
+PROVEDORES_POR_AGENTE = ("gemini", "openrouter", "zai", "kilo", "vaaya")
 
 
 def executar_agente_com_provedor(
@@ -67,7 +67,7 @@ def executar_agente_com_provedor(
     """Roteia todos os agentes: IA usa o provedor escolhido; agentes operacionais preservam sua ferramenta nativa."""
     if provedor not in PROVEDORES_POR_AGENTE:
         return {
-            "erro": "Provedor invalido. Escolha gemini, zai, kilo ou vaaya.",
+            "erro": "Provedor invalido. Escolha gemini, openrouter, zai, kilo ou vaaya.",
             "provedores_disponiveis": list(PROVEDORES_POR_AGENTE),
         }
     if not isinstance(entrada, dict):
