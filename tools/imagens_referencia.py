@@ -1,15 +1,86 @@
 """Pesquisa de imagens de referência gratuitas no Wikimedia Commons."""
 import json
 import re
+import unicodedata
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
 API = "https://commons.wikimedia.org/w/api.php"
 
+# Tradução determinística de termos frequentes de arte e desenvolvimento de jogos.
+# Não usa IA nem serviços externos de tradução.
+TRADUCOES = {
+    "castelo": "castle",
+    "castelos": "castles",
+    "medieval": "medieval",
+    "arquitetura": "architecture",
+    "arquitetonico": "architectural",
+    "arquitetonica": "architectural",
+    "cenario": "environment",
+    "cenarios": "environments",
+    "paisagem": "landscape",
+    "paisagens": "landscapes",
+    "floresta": "forest",
+    "florestas": "forests",
+    "montanha": "mountain",
+    "montanhas": "mountains",
+    "cidade": "city",
+    "cidades": "cities",
+    "aldeia": "village",
+    "aldeias": "villages",
+    "masmorra": "dungeon",
+    "masmorras": "dungeons",
+    "personagem": "character",
+    "personagens": "characters",
+    "criatura": "creature",
+    "criaturas": "creatures",
+    "arma": "weapon",
+    "armas": "weapons",
+    "espada": "sword",
+    "espadas": "swords",
+    "armadura": "armor",
+    "armaduras": "armor",
+    "textura": "texture",
+    "texturas": "textures",
+    "pedra": "stone",
+    "madeira": "wood",
+    "concept": "concept",
+    "arte": "art",
+    "referencia": "reference",
+    "referencias": "references",
+    "visual": "visual",
+    "visuais": "visual",
+    "interior": "interior",
+    "interiores": "interiors",
+    "exterior": "exterior",
+    "exteriores": "exteriors",
+    "fantasia": "fantasy",
+    "futurista": "futuristic",
+    "futuristas": "futuristic",
+    "espaco": "space",
+    "espacial": "space",
+    "espaciais": "space",
+}
+
+
+def _chave_traducao(termo: str) -> str:
+    normalizado = unicodedata.normalize("NFKD", termo)
+    return "".join(c for c in normalizado if not unicodedata.combining(c)).lower()
+
+
+def _consulta_alternativa(consulta: str) -> str:
+    """Traduz palavras conhecidas e mantém intactos nomes e termos desconhecidos."""
+    return re.sub(
+        r"\w+",
+        lambda match: TRADUCOES.get(_chave_traducao(match.group(0)), match.group(0)),
+        consulta,
+        flags=re.UNICODE,
+    )
+
 
 def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: int = 12) -> dict:
-    """Pesquisa arquivos no namespace de imagens e retorna origem e licença."""
+    """Pesquisa arquivos no Wikimedia Commons, tentando termos em inglês se necessário."""
     if not isinstance(consulta, str):
         return {"sucesso": False, "erro": "Informe uma busca textual válida."}
     consulta = consulta.strip()
@@ -31,32 +102,44 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
         "concept_art": "concept art",
         "textura": "texture material",
     }
-    termo = consulta if categoria == "all" else f"{consulta} {termos[categoria]}"
-    params = {
-        "action": "query",
-        "format": "json",
-        "formatversion": 2,
-        "generator": "search",
-        # O filtro filetype:bitmap não é necessário no namespace 6 e podia
-        # eliminar resultados válidos em consultas comuns.
-        "gsrsearch": termo,
-        "gsrnamespace": 6,
-        "gsrlimit": limite,
-        "gsrwhat": "text",
-        "prop": "imageinfo",
-        "iiprop": "url|extmetadata",
-        "iiurlwidth": 640,
-    }
-    request = Request(
-        API + "?" + urlencode(params),
-        headers={
-            "User-Agent": "MCPUniversalJogos/1.1 (Wikimedia Commons reference search)",
-            "Accept": "application/json",
-        },
-    )
+    termo_original = consulta if categoria == "all" else f"{consulta} {termos[categoria]}"
+    termo_traduzido = _consulta_alternativa(consulta)
+    if categoria != "all":
+        termo_traduzido = f"{termo_traduzido} {termos[categoria]}"
+    consultas = [termo_original]
+    if termo_traduzido.casefold() != termo_original.casefold():
+        consultas.append(termo_traduzido)
+
+    payload = {}
+    termo_usado = termo_original
     try:
-        with urlopen(request, timeout=25) as response:
-            payload = json.loads(response.read(3_000_000).decode("utf-8"))
+        for termo in consultas:
+            params = {
+                "action": "query",
+                "format": "json",
+                "formatversion": 2,
+                "generator": "search",
+                "gsrsearch": termo,
+                "gsrnamespace": 6,
+                "gsrlimit": limite,
+                "gsrwhat": "text",
+                "prop": "imageinfo",
+                "iiprop": "url|extmetadata",
+                "iiurlwidth": 640,
+            }
+            request = Request(
+                API + "?" + urlencode(params),
+                headers={
+                    "User-Agent": "MCPUniversalJogos/1.1 (Wikimedia Commons reference search)",
+                    "Accept": "application/json",
+                },
+            )
+            with urlopen(request, timeout=25) as response:
+                payload = json.loads(response.read(3_000_000).decode("utf-8"))
+            termo_usado = termo
+            pages = (payload.get("query") or {}).get("pages") or []
+            if pages:
+                break
     except HTTPError as exc:
         return {"sucesso": False, "erro": f"Wikimedia Commons HTTP {exc.code}."}
     except (URLError, TimeoutError, ValueError):
@@ -96,7 +179,8 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
     return {
         "sucesso": True,
         "provedor": "Wikimedia Commons",
-        "consulta": termo,
+        "consulta": termo_usado,
+        "consulta_original": termo_original,
         "total": len(resultados),
         "resultados": resultados,
         "observacao": (
