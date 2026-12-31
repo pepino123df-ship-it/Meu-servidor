@@ -1,8 +1,8 @@
 """Configuracao segura dos provedores alternativos de IA.
 
 Este modulo apenas verifica variaveis de ambiente. Nunca imprime nem retorna
-chaves. A chamada real aos provedores sera habilitada separadamente depois
-de confirmar endpoints, modelos e formatos de cada conta.
+chaves. Modelos nao recebem valores padrao para evitar selecao involuntaria
+de modelos com cobranca. URLs padrao sao apenas enderecos documentados.
 """
 import os
 
@@ -20,9 +20,9 @@ PROVEDORES = {
         "chave": "CLOUDFLARE_API_TOKEN",
         "modelo": "CLOUDFLARE_MODEL",
         "base_url": "CLOUDFLARE_BASE_URL",
-        "padrao_url": "",
+        "padrao_url": "https://api.cloudflare.com/client/v4",
         "extras": ["CLOUDFLARE_ACCOUNT_ID"],
-        "formato": "Cloudflare AI REST",
+        "formato": "Cloudflare AI REST; catalogo por Account ID",
     },
     "nvidia": {
         "nome": "NVIDIA NIM",
@@ -30,7 +30,7 @@ PROVEDORES = {
         "modelo": "NVIDIA_MODEL",
         "base_url": "NVIDIA_BASE_URL",
         "padrao_url": "https://integrate.api.nvidia.com/v1",
-        "formato": "OpenAI-compatible (varia por modelo)",
+        "formato": "OpenAI-compatible",
     },
     "cohere": {
         "nome": "Cohere",
@@ -38,7 +38,7 @@ PROVEDORES = {
         "modelo": "COHERE_MODEL",
         "base_url": "COHERE_BASE_URL",
         "padrao_url": "https://api.cohere.com/v2",
-        "formato": "Cohere Chat API",
+        "formato": "Cohere Chat API v2; catalogo em /v1/models",
     },
     "zai": {
         "nome": "Z.AI",
@@ -61,24 +61,24 @@ PROVEDORES = {
         "chave": "KILO_API_KEY",
         "modelo": "KILO_MODEL",
         "base_url": "KILO_BASE_URL",
-        "padrao_url": "",
-        "formato": "Gateway; confirmar URL na conta",
+        "padrao_url": "https://ai-gateway.kilo.ai/api/v1",
+        "formato": "OpenAI-compatible; OpenAPI publico em /openapi.json",
     },
     "ovhcloud": {
         "nome": "OVHcloud AI Endpoints",
         "chave": "OVHCLOUD_API_KEY",
         "modelo": "OVHCLOUD_MODEL",
         "base_url": "OVHCLOUD_BASE_URL",
-        "padrao_url": "",
-        "formato": "Endpoint regional; usar URL do painel",
+        "padrao_url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+        "formato": "Endpoint de inferencia; pode exigir URL regional da conta",
     },
     "vaaya": {
         "nome": "Vaaya",
         "chave": "VAAYA_API_KEY",
         "modelo": "VAAYA_MODEL",
         "base_url": "VAAYA_BASE_URL",
-        "padrao_url": "",
-        "formato": "Confirmar endpoint e formato na documentacao",
+        "padrao_url": "https://vaaya.ai/api/llm/v1",
+        "formato": "OpenAI-compatible; chamadas de modelo sao cobradas por token",
     },
 }
 
@@ -107,8 +107,8 @@ def status_provedores_ia() -> dict:
         "provedores": itens,
         "total": len(itens),
         "observacao": (
-            "Este status verifica apenas variaveis de ambiente. Nao testa conectividade, "
-            "saldo, cota gratuita nem validade das chaves. A execucao dos agentes ainda "
-            "nao foi redirecionada para estes provedores."
+            "Verifica apenas variaveis. URLs padrao nao configuram modelos nem "
+            "habilitam inferencia. Nao testa saldo, cota gratuita ou validade completa "
+            "das chaves; os agentes nao foram redirecionados."
         ),
     }
