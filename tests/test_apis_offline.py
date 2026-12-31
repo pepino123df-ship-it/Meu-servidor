@@ -286,7 +286,7 @@ class TestPublicSearchTools(unittest.TestCase):
 
 
     @patch("tools.imagens_referencia.urlopen")
-    def test_portuguese_query_retries_with_english_terms(self, mocked_urlopen):
+    def test_portuguese_query_combines_english_terms_in_single_request(self, mocked_urlopen):
         empty = FakeResponse({"query": {"pages": []}})
         found = FakeResponse({"query": {"pages": [{
             "title": "File:Medieval castle.jpg",
@@ -333,7 +333,7 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(result["total"], 1)
         self.assertEqual(mocked_urlopen.call_count, 2)
         self.assertEqual(mocked_sleep.call_count, 1)
-        self.assertGreaterEqual(mocked_sleep.call_args_list[0].args[0], 1.0)
+        self.assertGreaterEqual(mocked_sleep.call_args_list[0].args[0], 5.0)
 
     @patch("tools.imagens_referencia.time.sleep")
     @patch("tools.imagens_referencia.urlopen")
@@ -349,7 +349,7 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertIn("HTTP 429", result["erro"])
         self.assertEqual(mocked_urlopen.call_count, 2)
         self.assertEqual(mocked_sleep.call_count, 1)
-        self.assertGreaterEqual(mocked_sleep.call_args_list[0].args[0], 1.0)
+        self.assertGreaterEqual(mocked_sleep.call_args_list[0].args[0], 5.0)
 
     def test_query_translation_removes_portuguese_connectors(self):
         from tools.imagens_referencia import _consulta_alternativa
