@@ -7,14 +7,6 @@ de confirmar endpoints, modelos e formatos de cada conta.
 import os
 
 PROVEDORES = {
-    "groq": {
-        "nome": "Groq",
-        "chave": "GROQ_API_KEY",
-        "modelo": "GROQ_MODEL",
-        "base_url": "GROQ_BASE_URL",
-        "padrao_url": "https://api.groq.com/openai/v1",
-        "formato": "OpenAI-compatible",
-    },
     "openrouter": {
         "nome": "OpenRouter",
         "chave": "OPENROUTER_API_KEY",
