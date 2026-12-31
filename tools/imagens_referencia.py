@@ -1,4 +1,4 @@
-"""Pesquisa de imagens de referencia gratuitas no Wikimedia Commons."""
+"""Pesquisa de imagens de referência gratuitas no Wikimedia Commons."""
 import json
 import re
 from urllib.parse import urlencode
@@ -9,13 +9,17 @@ API = "https://commons.wikimedia.org/w/api.php"
 
 
 def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: int = 12) -> dict:
-    """Pesquisa imagens no Wikimedia Commons e retorna miniaturas, origem e licenca."""
-    consulta = (consulta or "").strip()
+    """Pesquisa arquivos no namespace de imagens e retorna origem e licença."""
+    if not isinstance(consulta, str):
+        return {"sucesso": False, "erro": "Informe uma busca textual válida."}
+    consulta = consulta.strip()
     if not consulta or len(consulta) > 240:
         return {"sucesso": False, "erro": "Informe uma busca de 1 a 240 caracteres."}
     if categoria not in {"all", "personagem", "cenario", "objeto", "concept_art", "textura"}:
         return {"sucesso": False, "erro": "Categoria invalida."}
     try:
+        if isinstance(limite, bool):
+            raise ValueError
         limite = max(1, min(int(limite), 30))
     except (TypeError, ValueError):
         limite = 12
@@ -31,29 +35,38 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
     params = {
         "action": "query",
         "format": "json",
+        "formatversion": 2,
         "generator": "search",
-        "gsrsearch": f'filetype:bitmap {termo}',
+        # O filtro filetype:bitmap não é necessário no namespace 6 e podia
+        # eliminar resultados válidos em consultas comuns.
+        "gsrsearch": termo,
         "gsrnamespace": 6,
         "gsrlimit": limite,
+        "gsrwhat": "text",
         "prop": "imageinfo",
         "iiprop": "url|extmetadata",
         "iiurlwidth": 640,
     }
     request = Request(
         API + "?" + urlencode(params),
-        headers={"User-Agent": "MCPUniversalJogos/1.0 (visual-reference search; contact via repository)"}
+        headers={
+            "User-Agent": "MCPUniversalJogos/1.1 (Wikimedia Commons reference search)",
+            "Accept": "application/json",
+        },
     )
     try:
         with urlopen(request, timeout=25) as response:
             payload = json.loads(response.read(3_000_000).decode("utf-8"))
     except HTTPError as exc:
         return {"sucesso": False, "erro": f"Wikimedia Commons HTTP {exc.code}."}
-    except (URLError, TimeoutError, ValueError) as exc:
-        return {"sucesso": False, "erro": f"Falha na pesquisa: {type(exc).__name__}."}
+    except (URLError, TimeoutError, ValueError):
+        return {"sucesso": False, "erro": "Falha ao consultar o Wikimedia Commons."}
 
-    pages = (payload.get("query") or {}).get("pages") or {}
+    pages = (payload.get("query") or {}).get("pages") or []
+    if isinstance(pages, dict):
+        pages = list(pages.values())
     resultados = []
-    for page in pages.values():
+    for page in pages:
         info_list = page.get("imageinfo") or []
         if not info_list:
             continue
@@ -66,18 +79,19 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
             return re.sub(r"<[^>]+>", "", str(raw)).strip()
 
         thumb = info.get("thumburl") or info.get("url")
-        if not thumb:
+        origem = info.get("descriptionurl")
+        if not thumb or not origem:
             continue
         resultados.append({
-            "titulo": page.get("title", "").removeprefix("File:"),
+            "titulo": str(page.get("title", "")).removeprefix("File:"),
             "miniatura_url": thumb,
             "imagem_url": info.get("url"),
-            "pagina_origem": info.get("descriptionurl"),
+            "pagina_origem": origem,
             "licenca": plain("LicenseShortName") or "Verificar na pagina de origem",
             "url_licenca": plain("LicenseUrl"),
             "autor": plain("Artist") or "Autor nao informado nos metadados",
             "atribuicao": plain("Attribution"),
-            "uso": "Confira a licenca e os requisitos de atribuicao na pagina de origem antes de usar no jogo."
+            "uso": "Confira a licenca e os requisitos de atribuicao na pagina de origem antes de usar no jogo.",
         })
     return {
         "sucesso": True,
@@ -85,5 +99,8 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
         "consulta": termo,
         "total": len(resultados),
         "resultados": resultados,
-        "observacao": "Imagens de referencia; cada arquivo tem licenca propria. Verifique a pagina de origem antes de redistribuir ou usar comercialmente."
+        "observacao": (
+            "Cada arquivo tem licença própria. Verifique a página de origem "
+            "e os requisitos de atribuição antes de redistribuir ou usar comercialmente."
+        ),
     }
