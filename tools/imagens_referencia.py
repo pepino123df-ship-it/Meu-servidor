@@ -258,7 +258,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                     # Não repete automaticamente quando o servidor pede uma pausa longa.
                     if espera < 0 or espera > 10:
                         raise
-                    time.sleep(espera)
+                    # _urlopen_com_limite aplica o cooldown uma única vez antes do retry.
             pages = (payload.get("query") or {}).get("pages") or []
             if isinstance(pages, dict):
                 pages = list(pages.values())
