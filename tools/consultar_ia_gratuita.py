@@ -11,6 +11,12 @@ from urllib.request import Request, urlopen
 
 
 PROVEDORES_GRATUITOS = {
+    "openrouter": {
+        "nome": "OpenRouter",
+        "chave": "OPENROUTER_API_KEY",
+        "modelo": "openrouter/free",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+    },
     "zai": {
         "nome": "Z.AI",
         "chave": "ZAI_API_KEY",
@@ -42,7 +48,7 @@ def consultar_ia_gratuita(provedor: str, prompt: str, contexto: str = "") -> dic
     if not isinstance(provedor, str) or provedor not in PROVEDORES_GRATUITOS:
         return {
             "sucesso": False,
-            "erro": "Provedor indisponivel. Escolha zai, kilo ou vaaya.",
+            "erro": "Provedor indisponivel. Escolha openrouter, zai, kilo ou vaaya.",
         }
     if not isinstance(prompt, str) or not prompt.strip():
         return {"sucesso": False, "erro": "Informe um prompt valido."}
