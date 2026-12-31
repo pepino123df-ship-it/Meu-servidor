@@ -19,7 +19,7 @@ API = "https://commons.wikimedia.org/w/api.php"
 _LIMITE_LOCK = threading.Lock()
 _ULTIMA_CHAMADA = 0.0
 _PROXIMA_CHAMADA_PERMITIDA = 0.0
-_INTERVALO_MINIMO = 1.1
+_INTERVALO_MINIMO = 2.0
 _CACHE_LOCK = threading.Lock()
 _CACHE_RESULTADOS = OrderedDict()
 _CACHE_MAX_ITENS = 256
@@ -253,7 +253,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                 "gsrsearch": termo,
                 "gsrnamespace": 6,
                 "gsrlimit": limite,
-                "gsrwhat": "title",
+                "gsrwhat": "title|text",
                 "prop": "imageinfo",
                 "iiprop": "url|mime|extmetadata",
                 "iiurlwidth": 640,
