@@ -5,6 +5,8 @@ import unittest
 from urllib.error import HTTPError
 from unittest.mock import MagicMock, patch
 
+import tools.pesquisa
+import tools.imagens_referencia
 from tools.consultar_ia_gratuita import consultar_ia_gratuita
 from tools.gemini import consultar_gemini, DEFAULT_MODEL
 from tools.orquestrador import executar_agente_com_provedor
@@ -165,6 +167,67 @@ class TestAgentRouting(unittest.TestCase):
         )
         self.assertIn("erro", result)
         fake_call.assert_not_called()
+
+
+class TestPublicSearchTools(unittest.TestCase):
+    @patch("tools.pesquisa.DDGS")
+    def test_web_search_uses_brave_and_discards_invalid_urls(self, mocked_ddgs):
+        mocked_ddgs.return_value.text.return_value = [
+            {"title": "Godot docs", "href": "https://docs.godotengine.org/", "body": "Official docs"},
+            {"title": "Invalid", "href": "javascript:alert(1)", "body": "ignored"},
+            {"title": "Godot docs duplicate", "href": "https://docs.godotengine.org/", "body": "duplicate"},
+        ]
+        from tools.pesquisa import pesquisar_web
+        result = pesquisar_web("documentação Godot", 5)
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["resultados"][0]["titulo"], "Godot docs")
+        mocked_ddgs.return_value.text.assert_called_once_with(
+            "documentação Godot",
+            region="br-pt",
+            safesearch="moderate",
+            max_results=5,
+            backend="brave",
+        )
+
+    @patch("tools.pesquisa.DDGS")
+    def test_web_search_rejects_invalid_limit(self, mocked_ddgs):
+        from tools.pesquisa import pesquisar_web
+        result = pesquisar_web("teste", True)
+        self.assertIn("erro", result)
+        mocked_ddgs.assert_not_called()
+
+    @patch("tools.imagens_referencia.urlopen")
+    def test_wikimedia_search_uses_file_namespace_without_bitmap_filter(self, mocked_urlopen):
+        payload = {
+            "query": {
+                "pages": [{
+                    "title": "File:Castle.jpg",
+                    "imageinfo": [{
+                        "thumburl": "https://upload.wikimedia.org/thumb.jpg",
+                        "url": "https://upload.wikimedia.org/full.jpg",
+                        "descriptionurl": "https://commons.wikimedia.org/wiki/File:Castle.jpg",
+                        "extmetadata": {"LicenseShortName": {"value": "CC BY-SA 4.0"}},
+                    }],
+                }]
+            }
+        }
+        mocked_urlopen.return_value.__enter__.return_value.read.return_value = json.dumps(payload).encode()
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("medieval castle", "all", 4)
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["resultados"][0]["licenca"], "CC BY-SA 4.0")
+        request = mocked_urlopen.call_args.args[0]
+        self.assertIn("gsrnamespace=6", request.full_url)
+        self.assertNotIn("filetype%3Abitmap", request.full_url)
+
+    @patch("tools.imagens_referencia.urlopen")
+    def test_wikimedia_empty_results_are_valid(self, mocked_urlopen):
+        mocked_urlopen.return_value.__enter__.return_value.read.return_value = b'{"query":{"pages":[]}}'
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("nonexistent fictional object")
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["total"], 0)
 
 
 if __name__ == "__main__":
