@@ -185,7 +185,8 @@ class TestPublicSearchTools(unittest.TestCase):
         request = tools.imagens_referencia.Request("https://commons.wikimedia.org/test")
         tools.imagens_referencia._urlopen_com_limite(request)
         tools.imagens_referencia._urlopen_com_limite(request)
-        mocked_sleep.assert_called_once_with(0.6000000000000085)
+        self.assertEqual(mocked_sleep.call_count, 1)
+        self.assertAlmostEqual(mocked_sleep.call_args.args[0], 0.6)
         self.assertEqual(mocked_urlopen.call_count, 2)
 
     @patch("tools.pesquisa.DDGS")
