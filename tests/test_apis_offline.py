@@ -143,6 +143,20 @@ class TestAgentRouting(unittest.TestCase):
         fake_call.assert_called_once()
         self.assertEqual(fake_call.call_args.kwargs["provedor"], "zai")
 
+    def test_openrouter_is_available_in_agent_selector(self):
+        from tools.agentes import PROMPTS_ESPECIALISTAS
+
+        agent_id = next(iter(PROMPTS_ESPECIALISTAS))
+        fake_call = MagicMock(return_value={"sucesso": True, "resposta": "simulada"})
+        result = executar_agente_com_provedor(
+            agent_id, "openrouter", {"tarefa": "teste"},
+            {"consultar_ia_gratuita": fake_call},
+        )
+        self.assertEqual(result["provedor_escolhido"], "openrouter")
+        self.assertFalse(result["fallback_tentado"])
+        fake_call.assert_called_once()
+        self.assertEqual(fake_call.call_args.kwargs["provedor"], "openrouter")
+
     def test_invalid_provider_is_rejected_without_call(self):
         fake_call = MagicMock()
         result = executar_agente_com_provedor(
