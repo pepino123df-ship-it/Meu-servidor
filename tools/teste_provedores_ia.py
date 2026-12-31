@@ -18,10 +18,6 @@ PROVEDORES = {
         "default": "https://openrouter.ai/api/v1", "path": "/models", "auth": "bearer",
     },
     "cloudflare": {"kind": "cloudflare"},
-    "nvidia": {
-        "key": "NVIDIA_API_KEY", "base": "NVIDIA_BASE_URL",
-        "default": "https://integrate.api.nvidia.com/v1", "path": "/models", "auth": "bearer",
-    },
     "cohere": {
         "key": "COHERE_API_KEY", "base": "COHERE_BASE_URL",
         "default": "https://api.cohere.com/v2", "path": "/v1/models", "auth": "bearer",
@@ -31,17 +27,9 @@ PROVEDORES = {
         "key": "ZAI_API_KEY", "base": "ZAI_BASE_URL",
         "default": "https://api.z.ai/api/paas/v4", "path": "/models", "auth": "bearer",
     },
-    "sambanova": {
-        "key": "SAMBANOVA_API_KEY", "base": "SAMBANOVA_BASE_URL",
-        "default": "https://api.sambanova.ai/v1", "path": "/models", "auth": "bearer",
-    },
     "kilo": {
         "kind": "public", "url": "https://ai-gateway.kilo.ai/api/v1/openapi.json",
         "description": "Especificacao OpenAPI publica; nao valida a chave da conta.",
-    },
-    "ovhcloud": {
-        "kind": "public", "url": "https://catalog.endpoints.ai.ovh.net/rest/v1/models_v2",
-        "description": "Catalogo publico de modelos; nao valida a chave nem o endpoint regional da conta.",
     },
     "vaaya": {"kind": "no_catalog"},
 }
