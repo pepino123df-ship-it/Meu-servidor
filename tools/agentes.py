@@ -1,4 +1,4 @@
-"""Catalogo de 30 agentes especializados para o MCP de jogos."""
+"""Catalogo de 34 agentes especializados para o MCP de jogos."""
 
 AGENTES = [
     {"id": "coordenador", "nome": "Coordenador-chefe", "area": "Distribuicao e planejamento", "descricao": "Analisa pedidos, distribui tarefas e consolida resultados.", "ferramentas": ["coordenar_tarefa", "listar_agentes"]},
