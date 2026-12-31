@@ -32,6 +32,7 @@ from tools.geracao_visual import gerar_imagem as _gerar_imagem, gerar_modelo_3d 
 from tools.imagens_referencia import pesquisar_imagens_referencia as _pesquisar_imagens_referencia
 from tools.avaliacao_jogos import submeter_jogo_ao_conselho as _submeter_jogo_ao_conselho
 from tools.provedores_ia import status_provedores_ia as _status_provedores_ia
+from tools.consultar_ia_gratuita import consultar_ia_gratuita as _consultar_ia_gratuita
 from tools.teste_openrouter import testar_openrouter as _testar_openrouter
 from tools.teste_provedores_ia import testar_provedores_ia as _testar_provedores_ia
 from tools.arquivos_jogo import enviar_pasta_para_jogo as _enviar_pasta_para_jogo, baixar_pasta_do_jogo as _baixar_pasta_do_jogo
@@ -59,6 +60,12 @@ def baixar_pasta_do_jogo(repositorio: str, pasta: str, branch: str = "main") -> 
 def status_provedores_ia() -> dict:
     """Verifica configuracao dos provedores alternativos sem expor chaves."""
     return _status_provedores_ia()
+
+
+@mcp.tool()
+def consultar_ia_gratuita(provedor: str, prompt: str, contexto: str = "") -> dict:
+    """Faz uma consulta pontual a uma rota gratuita fixa de Z.AI, Kilo ou Vaaya; nunca usa fallback pago."""
+    return _consultar_ia_gratuita(provedor, prompt, contexto)
 
 
 @mcp.tool()
