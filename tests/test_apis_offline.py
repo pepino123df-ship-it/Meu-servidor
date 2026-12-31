@@ -345,9 +345,9 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertFalse(result["sucesso"])
         self.assertIn("HTTP 429", result["erro"])
         self.assertEqual(mocked_urlopen.call_count, 2)
-        self.assertEqual(mocked_sleep.call_count, 2)
-        self.assertEqual(mocked_sleep.call_args_list[0].args[0], 0.0)
-        self.assertGreaterEqual(mocked_sleep.call_args_list[1].args[0], 1.0)
+        self.assertEqual(mocked_sleep.call_count, 1)
+        self.assertGreaterEqual(mocked_sleep.call_args_list[0].args[0], 1.0)
+
     def test_query_translation_keeps_unknown_words(self):
         from tools.imagens_referencia import _consulta_alternativa
         self.assertEqual(
