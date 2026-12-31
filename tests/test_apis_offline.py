@@ -261,5 +261,48 @@ class TestPublicSearchTools(unittest.TestCase):
             _consulta_alternativa("castelo medieval em Eldoria"),
             "castle medieval em Eldoria",
         )
+
+    @patch("tools.imagens_referencia.urlopen")
+    def test_visual_search_uses_phrase_alternatives(self, mocked_urlopen):
+        empty = FakeResponse({"query": {"pages": []}})
+        found = FakeResponse({"query": {"pages": [{
+            "title": "File:Fantasy character.jpg",
+            "imageinfo": [{
+                "mime": "image/jpeg",
+                "thumburl": "https://upload.wikimedia.org/thumb.jpg",
+                "url": "https://upload.wikimedia.org/full.jpg",
+                "descriptionurl": "https://commons.wikimedia.org/wiki/File:Fantasy_character.jpg",
+                "extmetadata": {"LicenseShortName": {"value": "CC0"}},
+            }],
+        }]}})
+        mocked_urlopen.side_effect = [empty, empty, found]
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("personagens de fantasia", "all", 5)
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["consulta"], "fantasy characters")
+        self.assertEqual(mocked_urlopen.call_count, 3)
+
+    @patch("tools.imagens_referencia.urlopen")
+    def test_visual_search_discards_non_image_files(self, mocked_urlopen):
+        mocked_urlopen.return_value = FakeResponse({"query": {"pages": [
+            {"title": "File:Paper.pdf", "imageinfo": [{
+                "mime": "application/pdf",
+                "thumburl": "https://upload.wikimedia.org/pdf-thumb.jpg",
+                "url": "https://upload.wikimedia.org/paper.pdf",
+                "descriptionurl": "https://commons.wikimedia.org/wiki/File:Paper.pdf",
+            }]},
+            {"title": "File:Forest.jpg", "imageinfo": [{
+                "mime": "image/jpeg",
+                "thumburl": "https://upload.wikimedia.org/forest-thumb.jpg",
+                "url": "https://upload.wikimedia.org/forest.jpg",
+                "descriptionurl": "https://commons.wikimedia.org/wiki/File:Forest.jpg",
+            }]},
+        ]}})
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("floresta medieval", "all", 5)
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["resultados"][0]["titulo"], "Forest.jpg")
+
 if __name__ == "__main__":
     unittest.main()
