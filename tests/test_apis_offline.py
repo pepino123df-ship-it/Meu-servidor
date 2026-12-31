@@ -82,7 +82,7 @@ class TestGeminiAPI(unittest.TestCase):
         fake_genai = types.ModuleType("google.genai")
         fake_client = MagicMock()
         fake_client.models.generate_content.return_value.text = "resposta simulada"
-        fake_genai.Client.return_value = fake_client
+        fake_genai.Client = MagicMock(return_value=fake_client)
         fake_google.genai = fake_genai
         with patch.dict(sys.modules, {"google": fake_google, "google.genai": fake_genai}):
             result = consultar_gemini("teste", modelo="modelo-de-custo-desconhecido")
