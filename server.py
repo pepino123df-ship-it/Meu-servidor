@@ -64,7 +64,7 @@ def status_provedores_ia() -> dict:
 
 @mcp.tool()
 def consultar_ia_gratuita(provedor: str, prompt: str, contexto: str = "") -> dict:
-    """Faz uma consulta pontual a uma rota gratuita fixa de Z.AI, Kilo ou Vaaya; nunca usa fallback pago."""
+    """Consulta rotas gratuitas fixas de OpenRouter, Z.AI, Kilo ou Vaaya; nunca usa fallback pago."""
     return _consultar_ia_gratuita(provedor, prompt, contexto)
 
 
@@ -132,7 +132,7 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
 
 @mcp.tool()
 def executar_agente_com_provedor(agente_id: str, provedor: str, entrada: dict) -> dict:
-    """Executa um agente especialista com Gemini, Z.AI, Kilo ou Vaaya explicitamente escolhido; sem fallback."""
+    """Executa um agente com Gemini, OpenRouter Free, Z.AI, Kilo ou Vaaya explicitamente escolhido; sem fallback."""
     ferramentas = {
         "consultar_gemini": _consultar_gemini,
         "consultar_ia_gratuita": _consultar_ia_gratuita,
