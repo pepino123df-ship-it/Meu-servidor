@@ -13,7 +13,8 @@ PROVEDORES = {
         "modelo": "OPENROUTER_MODEL",
         "base_url": "OPENROUTER_BASE_URL",
         "padrao_url": "https://openrouter.ai/api/v1",
-        "formato": "OpenAI-compatible",
+        "modelo_gratuito_fixo": "openrouter/free",
+        "formato": "OpenAI-compatible; Free Models Router seleciona apenas modelos gratuitos; sem fallback pago",
     },
     "cloudflare": {
         "nome": "Cloudflare Workers AI",
