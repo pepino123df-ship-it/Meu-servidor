@@ -20,7 +20,7 @@ from tools.dialogos import criar_dialogo as _dialogo
 from tools.mundos import criar_mundo as _mundo
 from tools.balanceamento import analisar_balanceamento as _balanceamento
 from tools.agentes import listar_agentes as _listar_agentes, coordenar_tarefa as _coordenar_tarefa
-from tools.orquestrador import executar_agente as _executar_agente
+from tools.orquestrador import executar_agente as _executar_agente, executar_agente_com_provedor as _executar_agente_com_provedor
 from tools.pesquisa import pesquisar_web as _pesquisar_web
 from tools.memoria import salvar_memoria as _salvar_memoria, consultar_memoria as _consultar_memoria
 from tools.unity import gerar_script_unity as _gerar_script_unity, planejar_cena_unity as _planejar_cena_unity
@@ -128,6 +128,16 @@ def executar_agente(agente_id: str, entrada: dict) -> dict:
         "consultar_tarefa_modelo_3d": _consultar_tarefa_modelo_3d,
     }
     return _executar_agente(agente_id, entrada, ferramentas)
+
+
+@mcp.tool()
+def executar_agente_com_provedor(agente_id: str, provedor: str, entrada: dict) -> dict:
+    """Executa um agente especialista com Gemini, Z.AI, Kilo ou Vaaya explicitamente escolhido; sem fallback."""
+    ferramentas = {
+        "consultar_gemini": _consultar_gemini,
+        "consultar_ia_gratuita": _consultar_ia_gratuita,
+    }
+    return _executar_agente_com_provedor(agente_id, provedor, entrada, ferramentas)
 
 
 @mcp.tool()
