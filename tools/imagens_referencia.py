@@ -241,10 +241,12 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                         payload = json.loads(response.read(3_000_000).decode("utf-8"))
                     break
                 except HTTPError as exc:
-                    if exc.code not in {429, 503} or tentativa == 1:
+                    if exc.code not in {429, 503}:
                         raise
                     retry_after = exc.headers.get("Retry-After") if exc.headers else None
                     _registrar_bloqueio(retry_after)
+                    if tentativa == 1:
+                        raise
                     try:
                         espera = float(retry_after) if retry_after else 1.0
                     except (TypeError, ValueError):
