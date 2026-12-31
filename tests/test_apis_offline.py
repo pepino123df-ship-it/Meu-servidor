@@ -380,8 +380,9 @@ class TestPublicSearchTools(unittest.TestCase):
         first_request = mocked_urlopen.call_args_list[0].args[0]
         self.assertIn("fantasy+characters", first_request.full_url)
 
+    @patch("tools.imagens_referencia.time.sleep")
     @patch("tools.imagens_referencia.urlopen")
-    def test_visual_search_uses_specific_environment_terms(self, mocked_urlopen):
+    def test_visual_search_uses_specific_environment_terms(self, mocked_urlopen, mocked_sleep):
         mocked_urlopen.return_value = FakeResponse({"query": {"pages": []}})
         from tools.imagens_referencia import pesquisar_imagens_referencia
         result = pesquisar_imagens_referencia("floresta medieval", "all", 5)
@@ -396,8 +397,9 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertGreaterEqual(len(requested), 2)
         self.assertIn("medieval+woodland+landscape", requested[1])
 
+    @patch("tools.imagens_referencia.time.sleep")
     @patch("tools.imagens_referencia.urlopen")
-    def test_character_search_prioritizes_concept_art_terms(self, mocked_urlopen):
+    def test_character_search_prioritizes_concept_art_terms(self, mocked_urlopen, mocked_sleep):
         mocked_urlopen.return_value = FakeResponse({"query": {"pages": []}})
         from tools.imagens_referencia import pesquisar_imagens_referencia
         result = pesquisar_imagens_referencia("personagens de fantasia", "all", 5)
