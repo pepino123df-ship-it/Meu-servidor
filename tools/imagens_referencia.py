@@ -119,8 +119,11 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
     termo_traduzido = " ".join(_consulta_alternativa(consulta).split())
     if categoria != "all":
         termo_traduzido = f"{termo_traduzido} {termos[categoria]}".strip()
-    consultas = [termo_original]
-    for alternativa in [termo_traduzido, *ALTERNATIVAS_CONSULTA.get(_chave_traducao(consulta), [])]:
+    # Prioriza expressões em inglês mais específicas; a busca literal em português
+    # fica como último recurso para não aceitar cedo resultados pouco relacionados.
+    consultas = []
+    alternativas = ALTERNATIVAS_CONSULTA.get(_chave_traducao(consulta), [])
+    for alternativa in [*alternativas, termo_traduzido, termo_original]:
         alternativa = " ".join(alternativa.split())
         if alternativa and alternativa.casefold() not in {item.casefold() for item in consultas}:
             consultas.append(alternativa)
@@ -151,9 +154,16 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
             )
             with urlopen(request, timeout=25) as response:
                 payload = json.loads(response.read(3_000_000).decode("utf-8"))
-            termo_usado = termo
             pages = (payload.get("query") or {}).get("pages") or []
-            if pages:
+            if isinstance(pages, dict):
+                pages = list(pages.values())
+            # Só encerra a busca quando houver arquivos identificados como imagem.
+            # Resultados sem MIME confirmado não são tratados como imagens.
+            if any(
+                str((item.get("imageinfo") or [{}])[0].get("mime", "")).startswith("image/")
+                for item in pages if item.get("imageinfo")
+            ):
+                termo_usado = termo
                 break
     except HTTPError as exc:
         return {"sucesso": False, "erro": f"Wikimedia Commons HTTP {exc.code}."}
@@ -169,8 +179,8 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
         if not info_list:
             continue
         info = info_list[0]
-        mime = str(info.get("mime", ""))
-        if mime and not mime.startswith("image/"):
+        mime = str(info.get("mime", "")).lower()
+        if not mime.startswith("image/"):
             continue
         meta = info.get("extmetadata") or {}
 
