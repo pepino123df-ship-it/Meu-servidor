@@ -78,7 +78,7 @@ def status_provedores_ia() -> dict:
             "nome": cfg["nome"],
             "chave_configurada": chave_ok,
             "modelo_configurado": modelo_ok,
-            "modelo": modelo_configurado or cfg.get("modelo_gratuito_fixo", ""),
+            "modelo": cfg.get("modelo_gratuito_fixo") or modelo_configurado,
             "url_configurada": bool(url),
             "campos_adicionais_configurados": extras_ok,
             "pronto_para_configuracao": chave_ok and modelo_ok and bool(url) and extras_ok,
