@@ -170,6 +170,24 @@ class TestAgentRouting(unittest.TestCase):
 
 
 class TestPublicSearchTools(unittest.TestCase):
+    def setUp(self):
+        # Isola o limitador entre testes; em produção o estado é compartilhado
+        # pelas chamadas concorrentes do mesmo processo.
+        tools.imagens_referencia._ULTIMA_CHAMADA = 0.0
+
+    @patch("tools.imagens_referencia.time.sleep")
+    @patch("tools.imagens_referencia.time.monotonic", side_effect=[100.0, 100.0, 100.5, 101.6])
+    @patch("tools.imagens_referencia.urlopen")
+    def test_wikimedia_serializes_requests_with_minimum_interval(
+        self, mocked_urlopen, mocked_monotonic, mocked_sleep
+    ):
+        mocked_urlopen.return_value = FakeResponse({"query": {"pages": []}})
+        request = tools.imagens_referencia.Request("https://commons.wikimedia.org/test")
+        tools.imagens_referencia._urlopen_com_limite(request)
+        tools.imagens_referencia._urlopen_com_limite(request)
+        mocked_sleep.assert_called_once_with(0.6000000000000085)
+        self.assertEqual(mocked_urlopen.call_count, 2)
+
     @patch("tools.pesquisa.DDGS")
     def test_web_search_uses_brave_and_discards_invalid_urls(self, mocked_ddgs):
         mocked_ddgs.return_value.text.return_value = [
