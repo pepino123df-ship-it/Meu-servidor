@@ -174,6 +174,9 @@ class TestPublicSearchTools(unittest.TestCase):
         # Isola o limitador entre testes; em produção o estado é compartilhado
         # pelas chamadas concorrentes do mesmo processo.
         tools.imagens_referencia._ULTIMA_CHAMADA = 0.0
+        tools.imagens_referencia._PROXIMA_CHAMADA_PERMITIDA = 0.0
+        with tools.imagens_referencia._CACHE_LOCK:
+            tools.imagens_referencia._CACHE_RESULTADOS.clear()
 
     @patch("tools.imagens_referencia.time.sleep")
     @patch("tools.imagens_referencia.time.monotonic", side_effect=[100.0, 100.0, 100.5, 101.6])
@@ -188,6 +191,36 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(mocked_sleep.call_count, 1)
         self.assertAlmostEqual(mocked_sleep.call_args.args[0], 0.6)
         self.assertEqual(mocked_urlopen.call_count, 2)
+
+
+    @patch("tools.imagens_referencia.urlopen")
+    def test_wikimedia_reuses_cached_results_without_second_request(self, mocked_urlopen):
+        mocked_urlopen.return_value = FakeResponse({"query": {"pages": [{
+            "title": "File:Castle.jpg",
+            "imageinfo": [{
+                "mime": "image/jpeg",
+                "thumburl": "https://upload.wikimedia.org/thumb.jpg",
+                "url": "https://upload.wikimedia.org/full.jpg",
+                "descriptionurl": "https://commons.wikimedia.org/wiki/File:Castle.jpg",
+            }],
+        }]}})
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        first = pesquisar_imagens_referencia("medieval castle", "all", 4)
+        first["resultados"].clear()
+        second = pesquisar_imagens_referencia("medieval castle", "all", 4)
+        self.assertEqual(second["total"], 1)
+        self.assertEqual(len(second["resultados"]), 1)
+        self.assertEqual(mocked_urlopen.call_count, 1)
+
+    @patch("tools.imagens_referencia.urlopen")
+    def test_wikimedia_caches_empty_results_briefly(self, mocked_urlopen):
+        mocked_urlopen.return_value = FakeResponse({"query": {"pages": []}})
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        first = pesquisar_imagens_referencia("unknown test object", "all", 4)
+        second = pesquisar_imagens_referencia("unknown test object", "all", 4)
+        self.assertEqual(first["total"], 0)
+        self.assertEqual(second["total"], 0)
+        self.assertEqual(mocked_urlopen.call_count, 1)
 
     @patch("tools.pesquisa.DDGS")
     def test_web_search_uses_brave_and_discards_invalid_urls(self, mocked_ddgs):
