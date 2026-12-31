@@ -141,7 +141,7 @@ def consultar_modelos_groq() -> dict:
         # Remove credenciais e reduz o texto para evitar exposição acidental.
         amostra = amostra.replace(api_key, "[oculto]") if api_key else amostra
         import re
-        amostra = re.sub(r"(?i)Bearer\\s+[A-Za-z0-9._~-]+", "Bearer [oculto]", amostra)
+        amostra = re.sub(r"(?i)Bearer\s+[A-Za-z0-9._~-]+", "Bearer [oculto]", amostra)
         amostra = re.sub(r"gsk_[A-Za-z0-9_-]+", "[chave ocultada]", amostra)
         amostra = re.sub(r"<[^>]*>", " ", amostra)
         amostra = " ".join(amostra.split())[:500]
