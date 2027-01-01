@@ -289,6 +289,51 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertIn("badvalue", result["erro"])
         self.assertIn("Invalid value", result["erro"])
 
+    @patch("tools.imagens_referencia.time.sleep")
+    @patch("tools.imagens_referencia.urlopen")
+    def test_cirrussearch_busy_retries_with_backoff(self, mocked_urlopen, mocked_sleep):
+        busy = FakeResponse({
+            "error": {
+                "code": "cirrussearch-too-busy-error",
+                "info": "Search is currently too busy. Please try again later.",
+            }
+        })
+        found = FakeResponse({"query": {"pages": [{
+            "title": "File:Test image.jpg",
+            "imageinfo": [{
+                "mime": "image/jpeg",
+                "thumburl": "https://upload.wikimedia.org/thumb.jpg",
+                "url": "https://upload.wikimedia.org/full.jpg",
+                "descriptionurl": "https://commons.wikimedia.org/wiki/File:Test_image.jpg",
+            }],
+        }]}})
+        mocked_urlopen.side_effect = [busy, found]
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("cirrus busy recovery regression")
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(mocked_urlopen.call_count, 2)
+        self.assertGreaterEqual(mocked_sleep.call_args.args[0], 5.0)
+
+    @patch("tools.imagens_referencia.time.sleep")
+    @patch("tools.imagens_referencia.urlopen")
+    def test_cirrussearch_busy_stops_after_two_retries(self, mocked_urlopen, mocked_sleep):
+        busy = FakeResponse({
+            "error": {
+                "code": "cirrussearch-too-busy-error",
+                "info": "Search is currently too busy. Please try again later.",
+            }
+        })
+        mocked_urlopen.side_effect = [busy, busy, busy]
+        from tools.imagens_referencia import pesquisar_imagens_referencia
+        result = pesquisar_imagens_referencia("cirrus busy exhausted regression")
+        self.assertFalse(result["sucesso"])
+        self.assertIn("cirrussearch-too-busy-error", result["erro"])
+        self.assertEqual(mocked_urlopen.call_count, 3)
+        self.assertEqual(mocked_sleep.call_count, 2)
+        self.assertGreaterEqual(mocked_sleep.call_args_list[0].args[0], 5.0)
+        self.assertGreaterEqual(mocked_sleep.call_args_list[1].args[0], 10.0)
+
     @patch("tools.imagens_referencia.urlopen")
     def test_wikimedia_empty_results_are_valid(self, mocked_urlopen):
         mocked_urlopen.return_value.__enter__.return_value.read.return_value = b'{"query":{"pages":[]}}'
