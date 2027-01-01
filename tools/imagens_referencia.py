@@ -271,19 +271,18 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                     "Accept": "application/json",
                 },
             )
-            # O Commons pode responder HTTP 429 mesmo com chamadas espaçadas.
-            # Faz no máximo uma repetição e respeita Retry-After quando viável.
-            for tentativa in range(2):
+            # Wikimedia recomenda backoff exponencial para erros temporários
+            # do CirrusSearch. Limita a duas repetições para evitar pressionar a API.
+            for tentativa in range(3):
                 try:
                     with _urlopen_com_limite(request, timeout=25) as response:
                         payload = json.loads(response.read(3_000_000).decode("utf-8"))
-                    break
                 except HTTPError as exc:
                     if exc.code not in {429, 503}:
                         raise
                     retry_after = exc.headers.get("Retry-After") if exc.headers else None
                     _registrar_bloqueio(retry_after)
-                    if tentativa == 1:
+                    if tentativa == 2:
                         raise
                     try:
                         espera = float(retry_after) if retry_after else 1.0
@@ -298,11 +297,18 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                     # Não repete automaticamente quando o servidor pede uma pausa longa.
                     if espera < 0 or espera > 10:
                         raise
-                    # _urlopen_com_limite aplica o cooldown uma única vez antes do retry.
-            api_error = payload.get("error")
-            if api_error:
+                    continue
+
+                api_error = payload.get("error")
+                if not api_error:
+                    break
                 codigo = api_error.get("code", "desconhecido")
                 info = api_error.get("info", "erro sem detalhes")
+                if codigo == "cirrussearch-too-busy-error" and tentativa < 2:
+                    # Backoff de 5s e 10s; o limitador global também aplica
+                    # o intervalo mínimo antes de cada nova chamada.
+                    _registrar_bloqueio(str(5 * (2 ** tentativa)))
+                    continue
                 return {
                     "sucesso": False,
                     "erro": f"Wikimedia Commons API {codigo}: {info}",
