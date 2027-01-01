@@ -386,8 +386,8 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertTrue(result["sucesso"])
         self.assertEqual(result["total"], 1)
         self.assertIn('"fantasy character concept art"', result["consulta"])
-        self.assertIn(" | ", result["consulta"])
-        self.assertNotIn(" OR ", result["consulta"])
+        self.assertIn(" OR ", result["consulta"])
+        self.assertNotIn(" | ", result["consulta"])
         request_url = mocked_urlopen.call_args.args[0].full_url
         self.assertIn("iiprop=url%7Cmime%7Cextmetadata", request_url)
         self.assertIn("gsrwhat=title%7Ctext", request_url)
