@@ -241,16 +241,21 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
         alternativa = " ".join(alternativa.split())
         if alternativa and alternativa.casefold() not in {item.casefold() for item in consultas}:
             consultas.append(alternativa)
-    # Uma única consulta com OR evita uma sequência de chamadas para cada
-    # variação de termos quando a primeira busca não encontra arquivos.
+    # Para consultas visuais específicas, tenta primeiro títulos exatos.
+    # Se não houver imagens, faz uma segunda busca textual mais ampla.
+    # Isso evita que títulos sem a frase completa produzam zero resultados.
     if len(consultas) > 1:
         if alternativas:
-            # Restringe ao título apenas nas consultas visuais seguras e específicas
-            # mapeadas acima; não altera buscas genéricas.
-            expressao = " OR ".join('intitle:"' + item.replace('"', '') + '"' for item in consultas)
+            expressao_titulo = " OR ".join(
+                'intitle:"' + item.replace('"', '') + '"' for item in consultas
+            )
+            expressao_ampla = " OR ".join(
+                '"' + item.replace('"', '') + '"' for item in consultas
+            )
+            consultas = [expressao_titulo, expressao_ampla]
         else:
             expressao = " OR ".join('"' + item.replace('"', '') + '"' for item in consultas)
-        consultas = [expressao]
+            consultas = [expressao]
 
     payload = {}
     termo_usado = termo_original
