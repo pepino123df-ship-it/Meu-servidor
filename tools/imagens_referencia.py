@@ -259,7 +259,6 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                 "gsrsearch": termo,
                 "gsrnamespace": 6,
                 "gsrlimit": limite,
-                "gsrwhat": "title|text",
                 "maxlag": 5,
                 "prop": "imageinfo",
                 "iiprop": "url|mime|extmetadata",
@@ -300,6 +299,14 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                     if espera < 0 or espera > 10:
                         raise
                     # _urlopen_com_limite aplica o cooldown uma única vez antes do retry.
+            api_error = payload.get("error")
+            if api_error:
+                codigo = api_error.get("code", "desconhecido")
+                info = api_error.get("info", "erro sem detalhes")
+                return {
+                    "sucesso": False,
+                    "erro": f"Wikimedia Commons API {codigo}: {info}",
+                }
             pages = (payload.get("query") or {}).get("pages") or []
             if isinstance(pages, dict):
                 pages = list(pages.values())
