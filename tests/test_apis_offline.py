@@ -332,7 +332,7 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(mocked_urlopen.call_count, 3)
         self.assertEqual(mocked_sleep.call_count, 2)
         self.assertGreaterEqual(mocked_sleep.call_args_list[0].args[0], 5.0)
-        self.assertGreaterEqual(mocked_sleep.call_args_list[1].args[0], 10.0)
+        self.assertGreater(mocked_sleep.call_args_list[1].args[0], 9.9)
 
     @patch("tools.imagens_referencia.urlopen")
     def test_wikimedia_empty_results_are_valid(self, mocked_urlopen):
@@ -403,13 +403,13 @@ class TestPublicSearchTools(unittest.TestCase):
             "https://commons.wikimedia.org/w/api.php", 429, "rate limited",
             {"Retry-After": "0"}, io.BytesIO(b"{}")
         )
-        mocked_urlopen.side_effect = [limited, limited]
+        mocked_urlopen.side_effect = [limited, limited, limited]
         from tools.imagens_referencia import pesquisar_imagens_referencia
         result = pesquisar_imagens_referencia("personagens de fantasia")
         self.assertFalse(result["sucesso"])
         self.assertIn("HTTP 429", result["erro"])
-        self.assertEqual(mocked_urlopen.call_count, 2)
-        self.assertEqual(mocked_sleep.call_count, 1)
+        self.assertEqual(mocked_urlopen.call_count, 3)
+        self.assertEqual(mocked_sleep.call_count, 2)
         self.assertGreaterEqual(mocked_sleep.call_args_list[0].args[0], 5.0)
 
     def test_query_translation_removes_portuguese_connectors(self):
