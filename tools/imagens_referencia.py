@@ -244,7 +244,12 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
     # Uma única consulta com OR evita uma sequência de chamadas para cada
     # variação de termos quando a primeira busca não encontra arquivos.
     if len(consultas) > 1:
-        expressao = " OR ".join('"' + item.replace('"', '') + '"' for item in consultas)
+        if alternativas:
+            # Restringe ao título apenas nas consultas visuais seguras e específicas
+            # mapeadas acima; não altera buscas genéricas.
+            expressao = " OR ".join('intitle:"' + item.replace('"', '') + '"' for item in consultas)
+        else:
+            expressao = " OR ".join('"' + item.replace('"', '') + '"' for item in consultas)
         consultas = [expressao]
 
     payload = {}
@@ -258,7 +263,6 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                 "generator": "search",
                 "gsrsearch": termo,
                 "gsrnamespace": 6,
-                "gsrwhat": "title",
                 "gsrlimit": limite,
                 "maxlag": 5,
                 "prop": "imageinfo",
