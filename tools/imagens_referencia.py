@@ -258,6 +258,7 @@ def pesquisar_imagens_referencia(consulta: str, categoria: str = "all", limite: 
                 "generator": "search",
                 "gsrsearch": termo,
                 "gsrnamespace": 6,
+                "gsrwhat": "title",
                 "gsrlimit": limite,
                 "maxlag": 5,
                 "prop": "imageinfo",
