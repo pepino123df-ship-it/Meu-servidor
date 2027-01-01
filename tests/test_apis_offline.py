@@ -272,7 +272,7 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertEqual(result["resultados"][0]["licenca"], "CC BY-SA 4.0")
         request = mocked_urlopen.call_args.args[0]
         self.assertIn("gsrnamespace=6", request.full_url)
-        self.assertIn("gsrwhat=title", request.full_url)
+        self.assertNotIn("gsrwhat=", request.full_url)
         self.assertNotIn("filetype%3Abitmap", request.full_url)
 
     @patch("tools.imagens_referencia.urlopen")
@@ -280,14 +280,14 @@ class TestPublicSearchTools(unittest.TestCase):
         mocked_urlopen.return_value = FakeResponse({
             "error": {
                 "code": "badvalue",
-                "info": "Invalid value for parameter gsrwhat",
+                "info": "Invalid search query",
             }
         })
         from tools.imagens_referencia import pesquisar_imagens_referencia
         result = pesquisar_imagens_referencia("api error regression test")
         self.assertFalse(result["sucesso"])
         self.assertIn("badvalue", result["erro"])
-        self.assertIn("Invalid value", result["erro"])
+        self.assertIn("Invalid search query", result["erro"])
 
     @patch("tools.imagens_referencia.time.sleep")
     @patch("tools.imagens_referencia.urlopen")
@@ -449,7 +449,7 @@ class TestPublicSearchTools(unittest.TestCase):
         self.assertNotIn(" | ", result["consulta"])
         request_url = mocked_urlopen.call_args.args[0].full_url
         self.assertIn("iiprop=url%7Cmime%7Cextmetadata", request_url)
-        self.assertIn("gsrwhat=title", request_url)
+        self.assertIn("intitle%3A", request_url)
         self.assertIn("maxlag=5", request_url)
         self.assertEqual(mocked_urlopen.call_count, 1)
         first_request = mocked_urlopen.call_args_list[0].args[0]
